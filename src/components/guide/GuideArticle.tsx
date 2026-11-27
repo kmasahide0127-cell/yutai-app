@@ -20,7 +20,7 @@ export function GuideArticle({ slug, children }: { slug: string; children: React
     "@type": "Article",
     headline: guide.title,
     description: guide.description,
-    datePublished: "2026-11-18",
+    datePublished: guide.published ?? "2026-11-18",
     dateModified: guide.updated,
     inLanguage: "ja-JP",
     author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },

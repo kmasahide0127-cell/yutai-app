@@ -3,6 +3,7 @@ import { YUTAI_LIST, hasActiveYutai, isAbolishedYutai } from "@/lib/yutai-data";
 import { EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
+import { PRACTICE, PRACTICE_PUBLISHED, hasUnfilled } from "@/lib/practice";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
@@ -49,7 +50,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...corePages, ...guidePages, ...expensePages, ...stockPages];
+  // 「運営者の実践」は運営者の記入が終わって公開にするまで載せない(noindex の下書きのため)
+  const practicePages: MetadataRoute.Sitemap =
+    PRACTICE_PUBLISHED && !hasUnfilled(PRACTICE)
+      ? [{ url: `${baseUrl}/practice`, lastModified: new Date(PRACTICE.updated!), changeFrequency: "monthly" as const, priority: 0.6 }]
+      : [];
+
+  return [...corePages, ...practicePages, ...guidePages, ...expensePages, ...stockPages];
 }
 
 // output: "export"(Cloudflare Pages 向け静的書き出し)ではメタデータルートの静的指定が必須

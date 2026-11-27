@@ -3,6 +3,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { AdSenseScript } from "@/components/common/AdSenseScript";
 import { buildPageMetadata } from "@/lib/seo";
 import { GUIDES } from "@/lib/guides";
+import { PRACTICE, PRACTICE_PUBLISHED, hasUnfilled } from "@/lib/practice";
 import { DATA_STATS } from "@/lib/yutai-data";
 
 export const metadata = buildPageMetadata({
@@ -50,6 +51,10 @@ export default function GuideIndexPage() {
           <ul className="space-y-1.5">
             <li><Link href="/method" className="text-primary underline">算出方法</Link><span className="text-xs text-muted-foreground"> — 年間優待価値・利回り・初回受取見込みの計算</span></li>
             <li><Link href="/changelog" className="text-primary underline">更新履歴</Link><span className="text-xs text-muted-foreground"> — 優待の新設・変更・廃止とデータ修正の記録</span></li>
+            {/* 運営者の実践は記入が終わって公開にするまでリンクしない(src/lib/practice.ts) */}
+            {PRACTICE_PUBLISHED && !hasUnfilled(PRACTICE) && (
+              <li><Link href="/practice" className="text-primary underline">運営者の実践</Link><span className="text-xs text-muted-foreground"> — 運営者の家計での優待カレンダーの組み方(実例)</span></li>
+            )}
             <li><Link href="/about" className="text-primary underline">このサイトについて</Link><span className="text-xs text-muted-foreground"> — 運営者とデータの収集・検証の手順</span></li>
           </ul>
         </section>
