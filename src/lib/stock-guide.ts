@@ -213,7 +213,7 @@ function recordDateLabel(yutai: Yutai, ym: YearMonth): { label: string; cum: Dat
 /**
  * 今日から最初の優待を受け取るまでの流れを、その銘柄の条件(権利確定月・名簿記録月・必要記録回数・
  * 発送までの月数)から日付つきで組み立てる。日付の算出は estimateFirstReceipt と同じ規則
- * (権利付最終日 = 月末営業日の2営業日前、祝日は考慮しない)。
+ * (権利付最終日 = 月末営業日の2営業日前、年末年始以外の祝日は考慮しない)。
  */
 export function buildReceiptFlow(yutai: Yutai, today: Date = new Date()): ReceiptStep[] {
   if (!hasActiveYutai(yutai)) return [];

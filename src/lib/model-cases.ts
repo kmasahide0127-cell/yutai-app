@@ -97,3 +97,43 @@ export function runModelCase(input: ModelCaseInput, yutaiList: Yutai[] = YUTAI_L
     candidateCount: candidates.length,
   };
 }
+
+// ── トップの「完成例カレンダー」用の表示データ ──────────────────────
+
+export type SampleCalendarCase = {
+  id: string;
+  label: string;
+  budget: number;
+  householdSize: number;
+  /** 1〜12月それぞれの、その月が基準日の銘柄(組み合わせに入ったもの) */
+  months: Array<{ month: number; stocks: Array<{ code: string; name: string }> }>;
+  coveredMonthCount: number;
+  totalInvestment: number;
+  totalAnnualValue: number;
+  /** 年間優待価値に当サイトの試算(公式に金額の記載がない優待の換算)を含む */
+  includesEstimate: boolean;
+};
+
+/**
+ * runModelCase の結果を、12ヶ月の埋まり方として表示できる形にする。
+ * ブラウザ側の部品に渡すため、銘柄は表示に使う項目(コード・名前)だけに絞る。
+ */
+export function toSampleCalendarCase(result: ModelCaseResult): SampleCalendarCase {
+  const months = Array.from({ length: 12 }, (_, i) => ({
+    month: i + 1,
+    stocks: result.picks
+      .filter((p) => p.months.includes(i + 1))
+      .map((p) => ({ code: p.yutai.code, name: p.yutai.name })),
+  }));
+  return {
+    id: result.input.id,
+    label: result.input.label,
+    budget: result.input.budget,
+    householdSize: result.input.householdSize,
+    months,
+    coveredMonthCount: result.coveredMonths.length,
+    totalInvestment: result.totalInvestment,
+    totalAnnualValue: result.totalAnnualValue,
+    includesEstimate: result.picks.some((p) => p.yutai.annualValueIsEstimate === true),
+  };
+}

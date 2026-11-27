@@ -9,6 +9,7 @@
 // 重要な設計方針: 「該当0件」で黙って終わらせない。
 // 非上場・優待廃止・優待未収録はいずれも「検索結果なし」ではなく事実として返す。
 
+import { rightsLastTradingDay } from "@/lib/trading-days";
 import {
   YUTAI_LIST,
   hasActiveYutai,
@@ -24,6 +25,8 @@ import {
   type Brand,
   type Retailer,
 } from "@/lib/brand-data";
+// 権利付最終日の計算はデータに依存しない trading-days.ts に置く(ブラウザ側の部品から掲載データごと読み込まないため)
+export { rightsLastTradingDay };
 
 // ── 表記ゆれの正規化 ──────────────────────────────────────────
 
@@ -81,29 +84,6 @@ function addMonths(ym: YearMonth, delta: number): YearMonth {
   return { year: Math.floor(zeroBased / 12), month: (zeroBased % 12) + 1 };
 }
 
-function isWeekend(d: Date): boolean {
-  const day = d.getDay();
-  return day === 0 || day === 6;
-}
-
-/**
- * その月の権利付最終日(この日までに買えば基準日の株主名簿に載る)を概算する。
- *
- * 基準日は月末、受渡は T+2 のため 権利付最終日 = 月末営業日の2営業日前。
- * 祝日は考慮していないため、月末が祝日に重なる月は実際より1〜2日遅く出る。
- * あくまで「今から買って間に合うか」の目安として使う。
- */
-export function rightsLastTradingDay(year: number, month: number): Date {
-  // 月末から土日を遡って月末営業日を求める
-  const cursor = new Date(year, month, 0);
-  while (isWeekend(cursor)) cursor.setDate(cursor.getDate() - 1);
-  // そこから2営業日前へ
-  for (let i = 0; i < 2; i++) {
-    cursor.setDate(cursor.getDate() - 1);
-    while (isWeekend(cursor)) cursor.setDate(cursor.getDate() - 1);
-  }
-  return cursor;
-}
 
 /**
  * 「今日買った場合、初回に優待を受け取れる見込み時期」を算出する。

@@ -89,7 +89,7 @@ export function ReceiptFlowSection({
         ))}
       </ol>
       <p className="text-xs text-muted-foreground leading-relaxed">
-        日付は今日を起点に、権利付最終日 = 基準日の2営業日前(土日のみ除外・祝日は考慮しない)として計算した概算です。
+        日付は今日を起点に、権利付最終日 = 基準日の2営業日前(土日と年末年始を除外・それ以外の祝日は考慮しない)として計算した概算です。
         仕組みは<Link href="/guide/record-date" className="text-primary underline">権利付最終日・権利落ち日と継続保有条件の仕組み</Link>、
         計算方法は<Link href="/method#first-receipt" className="text-primary underline">算出方法</Link>で説明しています。
       </p>

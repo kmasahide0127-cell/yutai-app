@@ -108,8 +108,8 @@ export default function MethodPage() {
           <p>今日買った場合に、初めて優待を受け取れる見込みの年月を次の手順で概算しています。</p>
           <ol className="list-decimal space-y-1 pl-5">
             <li>
-              権利付最終日 = 基準日の月の最終営業日から2営業日前。営業日は土日のみを除いて数えており、
-              <strong className="text-foreground">祝日・年末年始の休場日は考慮していません</strong>
+              権利付最終日 = 基準日の月の最終営業日から2営業日前。営業日は土日と年末年始の休場日(12/31〜1/3)を除いて数えており、
+              <strong className="text-foreground">それ以外の祝日は考慮していません</strong>
               (祝日が重なる月は実際より1〜2日遅く出ます)。
             </li>
             <li>今月が基準日の月で、今日が権利付最終日を過ぎていれば、今月の基準日は数えません。</li>

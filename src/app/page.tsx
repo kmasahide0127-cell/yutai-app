@@ -2,12 +2,17 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { buttonVariants } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
-import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, isAnnualizedYutai, isVerifiedYutai } from "@/lib/yutai-data";
+import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, hasActiveYutai, isAnnualizedYutai, isVerifiedYutai } from "@/lib/yutai-data";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
 import AdUnit from "@/components/common/AdUnit";
 import { ProductSearchForm } from "@/components/search/ProductSearchForm";
 import { GUIDES } from "@/lib/guides";
+import { MODEL_CASES, runModelCase, toSampleCalendarCase } from "@/lib/model-cases";
+import type { RightsDeadlineSource } from "@/lib/rights-deadlines";
+import { SampleCalendar } from "@/components/home/SampleCalendar";
+import { RightsDeadlines } from "@/components/home/RightsDeadlines";
+import { RecentYutaiEvents } from "@/components/home/RecentYutaiEvents";
 
 export const metadata: Metadata = {
   title: { absolute: "優待マッチ - 生活逆引き型 株主優待マッチング" },
@@ -119,8 +124,24 @@ const FAQ_ITEMS = [
   },
 ];
 
+/** 権利付最終日の一覧に渡す、優待実施中の銘柄(ブラウザへ渡すため表示と計算に使う項目だけ) */
+function buildRightsDeadlineSources(): RightsDeadlineSource[] {
+  return YUTAI_LIST.filter(hasActiveYutai).map((y) => ({
+    code: y.code,
+    name: y.name,
+    rightsMonths: y.rightsMonths,
+    hasHoldingRequirement: Boolean(y.holdingRequirement),
+  }));
+}
+
+/** ビルド日(日本時間の YYYY-MM-DD)。静的 HTML の権利付最終日一覧はこの日付で作り、表示後に閲覧日で作り直す */
+function buildDateJst(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" }).format(new Date());
+}
+
 export default function Home() {
   const calendarData = buildCalendarData();
+  const sampleCases = MODEL_CASES.map((c) => toSampleCalendarCase(runModelCase(c)));
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -168,6 +189,9 @@ export default function Home() {
 
       {/* ── 各コンテンツセクション ──────────────────────────── */}
       <div className="w-full max-w-2xl mx-auto px-4 pb-16 space-y-14">
+
+        {/* ── 1.5 完成例カレンダー(ファーストビュー直下。何ができるかを先に見せ、説明はその後ろに置く) ── */}
+        <SampleCalendar cases={sampleCases} />
 
         {/* ── 2. サービス紹介 ── */}
         <section aria-labelledby="service-intro-heading">
@@ -229,6 +253,12 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── 3.2 権利付最終日が近い銘柄(閲覧日を起点にブラウザで再計算) ── */}
+        <RightsDeadlines sources={buildRightsDeadlineSources()} buildDate={buildDateJst()} />
+
+        {/* ── 3.3 最近の優待変更・廃止(更新履歴への導線) ── */}
+        <RecentYutaiEvents limit={5} />
+
         {/* ── 3.5 商品名からの逆引き・体験からの提案(目的が決まっている人向けの補助導線) ── */}
         <section aria-labelledby="direct-search-heading">
           <h2 id="direct-search-heading" className="text-base font-bold text-foreground mb-4">
@@ -270,10 +300,10 @@ export default function Home() {
 
         <AdUnit format="horizontal" className="py-2" />
 
-        {/* ── 4. 年間優待カレンダー例 ── */}
+        {/* ── 4. 権利確定月ごとの掲載銘柄(上部の「完成例カレンダー」と区別するため見出しを分けている) ── */}
         <section aria-labelledby="calendar-heading">
           <h2 id="calendar-heading" className="text-base font-bold text-foreground mb-1">
-            年間優待カレンダー例
+            権利確定月ごとの掲載銘柄
           </h2>
           <p className="text-xs text-muted-foreground mb-4">
             株主優待は権利確定月に保有していると受け取れます。月ごとの掲載銘柄数と、その月の代表例（各月2銘柄まで）を示します（参考情報）。

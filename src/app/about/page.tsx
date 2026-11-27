@@ -211,7 +211,7 @@ export default function AboutPage() {
             <li>確認日より後に発表された変更は、反映されるまで掲載内容と異なる場合があります。</li>
             <li>参考情報の銘柄({DATA_STATS.activeReference}銘柄)は企業の一次情報で確認していません。</li>
             <li>年間優待価値のうち{DATA_STATS.valueEstimated}銘柄は、公式資料に金額の記載がない優待を当サイトの換算ルールで試算した値です(<Link href="/method#annual-value" className="text-primary underline">算出方法</Link>)。</li>
-            <li>権利付最終日は土日のみを除いた概算で、祝日・年末年始の休場日は考慮していません。</li>
+            <li>権利付最終日は土日と年末年始の休場日を除いた概算で、それ以外の祝日は考慮していません。</li>
             <li>優待の発送時期は、個別に記録している{YUTAI_LIST.filter((y) => hasActiveYutai(y) && y.receiptLagMonths !== undefined).length}銘柄を除き、基準日から3ヶ月後という目安で概算しています。</li>
             <li>優待券の有効期限・利用できる店舗の範囲・併用の可否などの利用条件は掲載していません。</li>
           </ul>

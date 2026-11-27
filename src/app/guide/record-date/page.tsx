@@ -80,7 +80,7 @@ export default function RecordDateGuide() {
 
       <Section id="schedule" title="今後6ヶ月の月末基準日と権利付最終日(概算)">
         <P>
-          当サイトの<Link href="/method#first-receipt" className="text-primary underline">初回受取見込み</Link>と同じ規則(土日のみを除いて数え、祝日・年末年始の休場日は考慮しない)で計算した、今後の月末基準日の日程です。
+          当サイトの<Link href="/method#first-receipt" className="text-primary underline">初回受取見込み</Link>と同じ規則(土日と年末年始の休場日を除いて数え、それ以外の祝日は考慮しない)で計算した、今後の月末基準日の日程です。
           祝日が重なる月は、実際の権利付最終日が表より前になることがあります。
         </P>
         <div className="overflow-x-auto rounded-lg border border-border">

@@ -1515,6 +1515,19 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
 ];
 
+/** トップの「最近の優待変更・廃止」に出す種類。修正・追加・掲載停止は当サイトのデータ整備の記録なので含めない */
+const YUTAI_EVENT_KINDS: ReadonlySet<ChangelogKind> = new Set(["新設", "変更", "廃止", "上場廃止"]);
+
+/** 優待そのものの新設・変更・廃止・上場廃止の記録を、反映日の新しい順に limit 件返す(同日内は記載順) */
+export function getRecentYutaiEvents(limit: number, entries: ChangelogEntry[] = CHANGELOG): ChangelogEntry[] {
+  return entries
+    .map((e, i) => ({ e, i }))
+    .filter(({ e }) => YUTAI_EVENT_KINDS.has(e.kind))
+    .sort((a, b) => b.e.date.localeCompare(a.e.date) || a.i - b.i)
+    .slice(0, limit)
+    .map(({ e }) => e);
+}
+
 /** 日付の新しい順にまとめる */
 export function groupChangelogByDate(entries: ChangelogEntry[] = CHANGELOG) {
   const map = new Map<string, ChangelogEntry[]>();

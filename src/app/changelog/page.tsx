@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { AdSenseScript } from "@/components/common/AdSenseScript";
-import { CHANGELOG, groupChangelogByDate, type ChangelogKind } from "@/lib/changelog-data";
+import { CHANGELOG, groupChangelogByDate } from "@/lib/changelog-data";
+import { ChangelogKindBadge } from "@/components/changelog/ChangelogKindBadge";
 import { buildPageMetadata } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 
 export const metadata = buildPageMetadata({
   title: "掲載データの更新履歴",
@@ -16,16 +16,6 @@ function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-");
   return `${y}年${Number(m)}月${Number(d)}日`;
 }
-
-const KIND_STYLE: Record<ChangelogKind, string> = {
-  新設: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-  変更: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-  廃止: "bg-muted text-muted-foreground",
-  上場廃止: "bg-muted text-muted-foreground",
-  掲載停止: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
-  修正: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
-  追加: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-};
 
 export default function ChangelogPage() {
   const groups = groupChangelogByDate();
@@ -61,9 +51,7 @@ export default function ChangelogPage() {
               {items.map((e, i) => (
                 <li key={`${e.code}-${e.kind}-${i}`} className="rounded-lg border border-border bg-card p-3 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={cn("rounded-md px-2 py-0.5 text-xs font-medium", KIND_STYLE[e.kind])}>
-                      {e.kind}
-                    </span>
+                    <ChangelogKindBadge kind={e.kind} />
                     {e.hasPage ? (
                       <Link prefetch={false} href={`/stocks/${e.code}`} className="text-sm font-medium underline">
                         {e.name}
