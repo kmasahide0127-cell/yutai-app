@@ -5,6 +5,8 @@ import {
   buildShareTiers,
   buildStockFaq,
   buildUsageForms,
+  buildUsagePicture,
+  annualTicketCount,
   explicitRecordDays,
   getCategoryAlternatives,
 } from "@/lib/stock-guide";
@@ -164,5 +166,77 @@ describe("掲載データ全件での生成文", () => {
       const months = mc!.stocks.flatMap((y) => y.rightsMonths);
       expect(new Set(months).size, e).toBe(months.length);
     }
+  });
+});
+
+describe("annualTicketCount", () => {
+  it("「年間N枚」はそのまま、「N枚を年2回」は掛け算で読む", () => {
+    expect(annualTicketCount(makeYutai({ code: "C1", rightsMonths: [2, 8], description: "100株で割引券5枚を年2回(2月・8月、年間10枚)。" }))).toBe(10);
+    expect(annualTicketCount(makeYutai({ code: "C2", rightsMonths: [3, 9], description: "500株以上できっぷ5枚を年2回(3月・9月)。", minShares: 500 }))).toBe(10);
+  });
+
+  it("保有期間による増枚は最低条件の枚数に含めない", () => {
+    const y = makeYutai({ code: "C3", description: "100株以上を1年以上保有で食事券10枚、3年以上保有で12枚(3月権利・年1回)。" });
+    expect(annualTicketCount(y)).toBe(10);
+  });
+
+  it("最低株数以外の株数の内容や、1回あたりか年間か読めない書き方は推測しない", () => {
+    // 最低株数は100株だが、先頭1文は500株の内容
+    expect(annualTicketCount(makeYutai({ code: "C4", description: "割引券を500株ごとに1枚(3月権利・年1回)。100株では割引券なし。" }))).toBeNull();
+    // 年2回だが、5枚が1回分か年間か書かれていない
+    expect(annualTicketCount(makeYutai({ code: "C5", rightsMonths: [3, 9], description: "100株で優待券5枚。" }))).toBeNull();
+  });
+});
+
+describe("buildUsagePicture", () => {
+  it("飲食の金額優待は、1回あたりの額と家族の人数で割った目安を出す", () => {
+    const y = makeYutai({
+      code: "P1",
+      categories: ["外食"],
+      brands: ["店A", "店B", "店C"],
+      annualValue: 4000,
+      rightsMonths: [6, 12],
+      description: "年4,000円分の食事優待券(年2回・各2,000円)。店A・店B等で利用可。店Dは対象外。",
+    });
+    const p = buildUsagePicture(y);
+    expect(p[0]).toBe("最低株数(100株)では、6月・12月の年2回に2,000円相当ずつ、年間で4,000円相当を受け取る形です。");
+    expect(p).toContain("優待内容の記載に利用先として名前が出てくるのは店A・店Bです。");
+    expect(p).toContain("利用先については「店Dは対象外」との記載があります。");
+    expect(p).toContain("家族で分けて使う場合、2人なら1人あたり年2,000円相当、4人なら1人あたり年1,000円相当です。");
+  });
+
+  it("年間価値が試算の銘柄は金額を人数で割らず、枚数で割る", () => {
+    const y = makeYutai({
+      code: "P2",
+      categories: ["交通"],
+      annualValueIsEstimate: true,
+      annualValue: 1200,
+      description: "100株以上で乗車証4枚(3月権利・年1回)。",
+    });
+    const p = buildUsagePicture(y);
+    expect(p.join("")).not.toContain("1,200円");
+    expect(p).toContain("年間4枚を家族で分ける場合、2人なら1人あたり2枚、4人なら1人あたり1枚です。");
+  });
+
+  it("受け取る人の条件(株数・保有期間)の「対象外」は利用先の記載として扱わない", () => {
+    const y = makeYutai({
+      code: "P3",
+      categories: ["外食"],
+      brands: ["店A"],
+      description: "店Aで使える食事券1,000円分(3月権利)。継続保有1年未満は対象外。",
+    });
+    expect(buildUsagePicture(y).join("")).not.toContain("との記載があります");
+  });
+
+  it("物販のQUOカードなどは金額を人数で割らない", () => {
+    const y = makeYutai({ code: "P4", categories: ["小売", "外食"], brands: ["店A"], description: "店Aの商品券1,000円分。" });
+    expect(buildUsagePicture(y).join("")).not.toContain("家族で分け");
+  });
+
+  it("廃止銘柄・単発優待には出さない", () => {
+    expect(buildUsagePicture(makeYutai({ code: "P5", status: "abolished", annualValue: 0 }))).toEqual([]);
+    expect(
+      buildUsagePicture(makeYutai({ code: "P6", annualValue: 0, oneTimeBenefits: [{ afterYears: 2, value: 1500 }] })),
+    ).toEqual([]);
   });
 });

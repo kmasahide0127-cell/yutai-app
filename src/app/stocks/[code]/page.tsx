@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { YUTAI_LIST, formatPriceBasisDate, hasActiveYutai, isAnnualizedYutai, isVerifiedYutai } from "@/lib/yutai-data";
@@ -20,6 +21,7 @@ import { FirstReceiptSection, ReceiptFlowSection, StockFaqSection } from "@/comp
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import AdUnit from "@/components/common/AdUnit";
+import { PageNotes } from "@/components/common/PageNotes";
 import AffiliateBanner from "@/components/AffiliateBanner";
 import { serializeJsonLd } from "@/lib/utils";
 import { buildStockCommentary } from "@/lib/stock-commentary";
@@ -28,6 +30,7 @@ import {
   buildShareTiers,
   buildStockFaq,
   buildUsageForms,
+  buildUsagePicture,
   explainExpenseMatch,
   getCategoryAlternatives,
 } from "@/lib/stock-guide";
@@ -125,6 +128,7 @@ export default async function StockDetailPage({
   const shareTiers = buildShareTiers(yutai);
   const receiptFlow = buildReceiptFlow(yutai);
   const usageForms = buildUsageForms(yutai);
+  const usagePicture = buildUsagePicture(yutai);
   const alternatives = getCategoryAlternatives(yutai, YUTAI_LIST);
   const faq = buildStockFaq(yutai, YUTAI_LIST);
   const faqJsonLd = {
@@ -239,7 +243,13 @@ export default async function StockDetailPage({
             {annualized ? (
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div>
-                  <p className="text-xs text-muted-foreground mb-1">年間優待価値</p>
+                  {/* 公式に金額の記載がない優待は、ラベルで試算と示し、理由と算出方法は末尾の注記にまとめる */}
+                  <p className="text-xs text-muted-foreground mb-1">
+                    年間優待価値
+                    {yutai.annualValueIsEstimate && (
+                      <a href="#page-notes" className="underline">(試算)</a>
+                    )}
+                  </p>
                   <p className="text-lg font-bold tabular-nums">{formatYen(yutai.annualValue)}</p>
                 </div>
                 <div>
@@ -250,16 +260,6 @@ export default async function StockDetailPage({
                   <p className="text-xs text-muted-foreground mb-1">優待利回り</p>
                   <p className="text-lg font-bold tabular-nums">{yutai.yieldPercent}%</p>
                 </div>
-                {/* 公式に金額の記載がない優待は、年間価値・利回りが当サイトの試算であることを明示する */}
-                {yutai.annualValueIsEstimate && (
-                  <p className="col-span-3 text-xs text-muted-foreground">
-                    年間価値は当サイトの換算ルールによる試算です（公式資料に金額の記載がない優待のため。
-                    <Link href="/method#annual-value" className="text-primary underline">
-                      算出方法
-                    </Link>
-                    ）
-                  </p>
-                )}
               </div>
             ) : (
               // 単発優待: 毎年もらえないため年換算・利回りを出さない
@@ -282,12 +282,8 @@ export default async function StockDetailPage({
                 最低 {yutai.minShares}株 / 権利確定月: {formatMonths(yutai.rightsMonths)}
                 {yutai.holdingRequirement ? ` / ${yutai.holdingRequirement}の継続保有が条件` : ""}
               </p>
-              {/* 必要投資額・利回りの株価基準日。記録がない場合は日付を作らず「未記録」と出す */}
-              <p>
-                株価基準日: {formatPriceBasisDate(yutai)}(必要投資額 = 株価 × {yutai.minShares}株)
-                {" "}
-                <Link href="/method#yield" className="underline">算出方法</Link>
-              </p>
+              {/* 必要投資額・利回りの株価基準日。記録がない場合は日付を作らず「未記録」と出す。計算式は末尾の注記へ */}
+              <p>株価基準日: {formatPriceBasisDate(yutai)}</p>
             </div>
           </section>
         )}
@@ -349,8 +345,6 @@ export default async function StockDetailPage({
               {shareTiers.length > 1
                 ? `優待内容の記載に${shareTiers.length}段階の株数が書かれています。年間換算額は当サイトで最低株数の分だけを入力しており、それ以外の株数は換算していません。`
                 : `株数による内容の違いは記載されていないため、最低株数の1行のみです${yutai.holdingRequirement ? `(${yutai.holdingRequirement}の継続保有が条件)` : ""}。`}
-              {!abolished &&
-                ` 必要投資額は株価基準日(${formatPriceBasisDate(yutai)})の株価 × 株数で計算した目安で、売買手数料は含めていません。`}
             </p>
           </section>
         )}
@@ -376,17 +370,22 @@ export default async function StockDetailPage({
                 優待内容の記載から受け取り形式を特定できなかったため、内容は上の「優待内容」の記載のとおりです。
               </p>
             )}
-            {yutai.brands.length > 0 && (
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                掲載データで対応付けている利用先・関連サービスは{yutai.brands.slice(0, 6).join("、")}
-                {yutai.brands.length > 6 ? `など${yutai.brands.length}件` : ""}です。
-                {matchingExpenseCategories.length > 0 &&
-                  `家計の出費では「${matchingExpenseCategories.join("」「")}」に充てる使い方に対応付けています。`}
-              </p>
+            {/* 使い方の具体像: 受け取る量と時期・記載にある利用先・家族の人数で分けた目安(buildUsagePicture) */}
+            {usagePicture.length > 0 ? (
+              <div className="space-y-1 rounded-lg border border-border bg-card p-3">
+                <h3 className="text-sm font-semibold">使い方の具体像</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{usagePicture.join("")}</p>
+              </div>
+            ) : (
+              yutai.brands.length > 0 && (
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  掲載データで対応付けている利用先・関連サービスは{yutai.brands.slice(0, 6).join("、")}
+                  {yutai.brands.length > 6 ? `など${yutai.brands.length}件` : ""}です。
+                  {matchingExpenseCategories.length > 0 &&
+                    `家計の出費では「${matchingExpenseCategories.join("」「")}」に充てる使い方に対応付けています。`}
+                </p>
+              )
             )}
-            <p className="text-xs text-muted-foreground">
-              有効期限・利用できる店舗の範囲・併用の可否などの利用条件は掲載データに含めていません。届いた優待の案内と企業の公式ページで確認してください。
-            </p>
           </section>
         )}
 
@@ -401,10 +400,6 @@ export default async function StockDetailPage({
               <p className="text-sm leading-relaxed text-muted-foreground">{p.sentences.join("")}</p>
             </div>
           ))}
-          <p className="text-xs text-muted-foreground">
-            掲載データ(基準日 {yutai.priceUpdatedAt ?? yutai.lastVerified})から自動で算出した説明です。順位・中央値は当サイト掲載銘柄の中での値で、
-            投資判断の材料の一つとしてご利用ください。
-          </p>
         </section>
 
         {/* 権利確定月 */}
@@ -424,10 +419,10 @@ export default async function StockDetailPage({
           </div>
           <p className="text-xs text-muted-foreground">
             {abolished
-              ? `制度が実施されていた当時の権利確定月です。現在この基準日で優待を受け取ることはできません（参考情報）。`
+              ? `制度が実施されていた当時の権利確定月です。現在この基準日で優待を受け取ることはできません。`
               : yutai.holdingRequirement
-                ? `権利確定月の最終営業日時点で${yutai.minShares}株以上を保有し、${yutai.holdingRequirement}の継続保有条件を満たしている場合に優待を受け取れます（参考情報）。`
-                : `権利確定月の最終営業日時点で${yutai.minShares}株以上保有している場合に優待を受け取れます（参考情報）。`}
+                ? `権利確定月の最終営業日時点で${yutai.minShares}株以上を保有し、${yutai.holdingRequirement}の継続保有条件を満たしている場合に優待を受け取れます。`
+                : `権利確定月の最終営業日時点で${yutai.minShares}株以上保有している場合に優待を受け取れます。`}
           </p>
         </section>
 
@@ -436,9 +431,6 @@ export default async function StockDetailPage({
           <section className="space-y-1" aria-labelledby="calendar-position-heading">
             <h2 id="calendar-position-heading" className="text-base font-bold">カレンダー上の位置</h2>
             <p className="text-sm leading-relaxed">{calendarPosition}</p>
-            <p className="text-xs text-muted-foreground">
-              当サイト掲載銘柄のうち、優待を実施中の銘柄を数えた結果です。
-            </p>
           </section>
         )}
 
@@ -522,7 +514,7 @@ export default async function StockDetailPage({
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">
-              比較のための一覧で、特定の銘柄を勧めるものではありません。カテゴリ全体は
+              カテゴリ全体は
               <Link prefetch={false} href={`/expense/${alternatives[0].slug}`} className="underline">{alternatives[0].expense}に使える株主優待</Link>
               で確認できます。
             </p>
@@ -609,45 +601,6 @@ export default async function StockDetailPage({
           </ul>
         </section>
 
-        {/* 掲載データ情報 */}
-        <section className="pt-4 border-t border-border text-xs text-muted-foreground space-y-1" aria-label="掲載データ情報">
-          <p>
-            ※ {verificationLabel(yutai)}
-            {yutai.sourceUrl && (
-              <>
-                {" "}(
-                <a href={yutai.sourceUrl} className="underline" target="_blank" rel="noopener noreferrer">
-                  照合したページ
-                </a>
-                )
-              </>
-            )}
-            {" / "}
-            {isVerifiedYutai(yutai) ? "検証済み銘柄" : "参考情報（企業IRでは未確認）"}
-          </p>
-          <p>
-            ※ 最新の優待内容は
-            {/* 企業IRで確認済みの銘柄はそのページへ。それ以外は検索リンクで代替する */}
-            <a
-              href={
-                isVerifiedYutai(yutai) && yutai.sourceUrl
-                  ? yutai.sourceUrl
-                  : `https://www.google.com/search?q=${encodeURIComponent(yutai.name + " 株主優待 IR")}`
-              }
-              className="underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {isVerifiedYutai(yutai) && yutai.sourceUrl ? "企業IRページ" : "企業IRページ等(検索)"}
-            </a>
-            で必ずご確認ください。
-          </p>
-          <p>
-            ※ 本ページは参考情報であり、投資勧誘ではありません。優待内容は変更・廃止される場合があります。
-            投資判断はご自身の責任でお願いします(<Link href="/terms" className="underline">利用規約</Link>)。
-          </p>
-        </section>
-
         {/* アフィリエイトバナー(1ページ1本・本文の後。確認元が未記録の銘柄・廃止銘柄には出さない) */}
         {showPr && (
           <section className="space-y-2" aria-label="証券口座のご案内">
@@ -661,12 +614,86 @@ export default async function StockDetailPage({
           </section>
         )}
 
+        {/* 注意書きはここに集約する(本文の各セクションでは繰り返さない) */}
+        <PageNotes items={buildStockNotes(yutai, abolished)} />
+
         <Link href="/stocks" className="inline-flex text-sm text-primary hover:underline">
           ← 銘柄一覧に戻る
         </Link>
       </div>
     </div>
   );
+}
+
+/**
+ * 銘柄ページ末尾の注意書き。以前は各セクションの直下に書いていた注意を、内容を落とさずに1か所へ集める。
+ * 該当しない注意(廃止銘柄の株価・日付、試算でない銘柄の試算注記)は出さない。
+ */
+function buildStockNotes(yutai: (typeof YUTAI_LIST)[number], abolished: boolean): ReactNode[] {
+  const verified = isVerifiedYutai(yutai);
+  const notes: ReactNode[] = [
+    <>
+      確認元: {verificationLabel(yutai)}
+      {yutai.sourceUrl && (
+        <>
+          {" "}(
+          <a href={yutai.sourceUrl} className="underline" target="_blank" rel="noopener noreferrer">
+            照合したページ
+          </a>
+          )
+        </>
+      )}
+      。{verified ? "検証済み銘柄です。" : "企業IRでは未確認の参考情報です。"}
+      最新の優待内容は
+      {/* 企業IRで確認済みの銘柄はそのページへ。それ以外は検索リンクで代替する */}
+      <a
+        href={
+          verified && yutai.sourceUrl
+            ? yutai.sourceUrl
+            : `https://www.google.com/search?q=${encodeURIComponent(yutai.name + " 株主優待 IR")}`
+        }
+        className="underline"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {verified && yutai.sourceUrl ? "企業IRページ" : "企業IRページ等(検索)"}
+      </a>
+      で必ずご確認ください。優待内容は変更・廃止される場合があります。
+    </>,
+  ];
+  if (!abolished && yutai.annualValueIsEstimate) {
+    notes.push(
+      <>
+        年間優待価値と優待利回りは、公式資料に金額の記載がない優待のため、当サイトの換算ルールによる試算です(
+        <Link href="/method#annual-value" className="underline">算出方法</Link>)。
+      </>,
+    );
+  }
+  if (!abolished) {
+    notes.push(
+      <>
+        必要投資額は株価基準日({formatPriceBasisDate(yutai)})の株価 × 株数で計算した目安で、売買手数料は含めていません。
+        株価により必要投資額と利回りは日々変わります(<Link href="/method#yield" className="underline">計算式</Link>)。
+      </>,
+      <>
+        権利付最終日・初回受取見込み・受け取るまでの流れの日付は、権利付最終日 = 基準日の2営業日前(土日と年末年始を除き、
+        それ以外の祝日は考慮しない)として今日を起点に計算した概算です。優待の発送・付与時期は企業ごとに異なります(
+        <Link href="/method#first-receipt" className="underline">算出方法</Link>)。
+      </>,
+      <>有効期限・利用できる店舗の範囲・併用の可否などの利用条件は掲載データに含めていません。届いた優待の案内と企業の公式ページで確認してください。</>,
+    );
+  }
+  notes.push(
+    <>
+      「優待のポイント」「カレンダー上の位置」の順位・中央値・件数と、同じカテゴリの銘柄との比較は、当サイト掲載銘柄の中で掲載データ(基準日{" "}
+      {yutai.priceUpdatedAt ?? yutai.lastVerified})から自動で算出したものです。比較・一覧は特定の銘柄を勧めるものではありません。
+    </>,
+    <>
+      本ページは情報提供を目的とした参考情報であり、投資助言・投資勧誘ではありません。投資判断はご自身の責任でお願いします(
+      <Link href="/terms" className="underline">利用規約</Link>)。
+    </>,
+  );
+  return notes;
 }
 
 /**

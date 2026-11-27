@@ -14,6 +14,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import AdUnit from "@/components/common/AdUnit";
+import { PageNotes } from "@/components/common/PageNotes";
 import AffiliateBanner from "@/components/AffiliateBanner";
 import { serializeJsonLd } from "@/lib/utils";
 import { buildExpenseCategoryOverview } from "@/lib/category-commentary";
@@ -226,7 +227,7 @@ export default async function ExpenseCategoryPage({
           </section>
         )}
 
-        {/* 組み合わせ例: 権利確定月が重ならない銘柄を必要投資額の安い順に選んだ一例(推奨ではない) */}
+        {/* 組み合わせ例: 権利確定月が重ならない銘柄を必要投資額の安い順に選んだ一例(推奨ではない旨は末尾の PageNotes) */}
         {modelCase && (
           <section className="space-y-3" aria-labelledby="model-case-heading">
             <h2 id="model-case-heading" className="font-bold text-base text-foreground">
@@ -272,8 +273,6 @@ export default async function ExpenseCategoryPage({
               </table>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              ※ 掲載データ(株価基準日時点)から機械的に作った一例であり、購入を推奨するものではありません。
-              合計の年間優待価値は各銘柄の最低株数での値の合計で、試算を含む場合があります。
               {modelCase.stocks.some((y) => y.holdingRequirement) && "継続保有が条件の銘柄は、条件を満たすまで受け取れません。"}
               他のカテゴリの例と銘柄が重ならないように選んでいるため、同じ条件で最も安い組み合わせとは限りません。
             </p>
@@ -427,14 +426,27 @@ export default async function ExpenseCategoryPage({
           </div>
         </section>
 
-        {/* 免責 */}
-        <section className="pt-4 border-t border-border text-xs text-muted-foreground space-y-1">
-          <p>
-            ※ 優待情報は{formatJapaneseDate(DATA_LAST_UPDATED)}時点のものです。最新情報は各企業のIRページでご確認ください。
-            優待の変更・廃止の記録は<Link href="/changelog" className="underline">更新履歴</Link>にまとめています。
-          </p>
-          <p>※ 本サイトの情報は投資勧誘ではありません。投資判断はご自身の責任でお願いします。</p>
-        </section>
+        {/* 注意書きはここに集約する(本文の各セクションでは繰り返さない) */}
+        <PageNotes
+          items={[
+            <>
+              優待情報は{formatJapaneseDate(DATA_LAST_UPDATED)}時点のものです。最新情報は各企業のIRページでご確認ください。
+              優待の変更・廃止の記録は<Link href="/changelog" className="underline">更新履歴</Link>にまとめています。
+            </>,
+            <>
+              必要投資額は株価基準日時点の株価 × 最低株数で計算した目安です。「(試算)」と付いた年間優待価値は、公式資料に金額の記載がない優待を当サイトの換算ルールで換算した値です(
+              <Link href="/method#annual-value" className="underline">算出方法</Link>)。
+            </>,
+            ...(modelCase
+              ? [
+                  <>
+                    組み合わせ例は掲載データから決まった手順で機械的に作った一例で、購入を推奨するものではありません。合計の年間優待価値は各銘柄の最低株数での値の合計で、試算を含む場合があります。
+                  </>,
+                ]
+              : []),
+            <>本ページは情報提供を目的としており、投資助言・投資勧誘ではありません。投資判断はご自身の責任でお願いします(<Link href="/terms" className="underline">利用規約</Link>)。</>,
+          ]}
+        />
       </div>
     </div>
   );

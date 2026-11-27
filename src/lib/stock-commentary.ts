@@ -122,9 +122,8 @@ export function buildStockCommentary(yutai: Yutai, yutaiList: Yutai[]): StockCom
       if (head) s.push(`基本となる内容は「${head.replace(/。$/, "")}」です。`);
       if (isAnnualizedYutai(yutai)) {
         s.push(
-          yutai.annualValueIsEstimate
-            ? `公式資料に金額の記載がない優待のため、年間${yen(yutai.annualValue)}相当という値は当サイトの換算ルールによる試算です。`
-            : `受け取れる優待を1年分に換算すると${yen(yutai.annualValue)}相当になります。`,
+          // 試算である理由と算出方法はページ末尾の注記(PageNotes)で説明するため、ここでは短い表記にとどめる
+          `受け取れる優待を1年分に換算すると${yen(yutai.annualValue)}相当${yutai.annualValueIsEstimate ? "(当サイトの試算)" : ""}になります。`,
         );
       } else if (yutai.oneTimeBenefits && yutai.oneTimeBenefits.length > 0) {
         const parts = yutai.oneTimeBenefits.map((b) => `${b.afterYears}年到達時に${yen(b.value)}相当`);
@@ -256,7 +255,7 @@ export function buildStockCommentary(yutai: Yutai, yutaiList: Yutai[]): StockCom
     s.push(
       isVerifiedYutai(yutai)
         ? `内容は企業IR・適時開示で確認済み(確認日: ${yutai.lastVerified})ですが、株価により必要投資額と利回りは日々変わります。`
-        : `内容は企業IRでは未確認の参考情報(取得日: ${yutai.lastVerified})のため、必ず企業の公式情報で最新の内容を確認してください。`,
+        : `内容は企業IRでは未確認の参考情報(取得日: ${yutai.lastVerified})で、株価により必要投資額と利回りは日々変わります。`,
     );
     paragraphs.push({ heading: "掲載銘柄全体での位置", sentences: s });
   }

@@ -107,7 +107,7 @@ export function SampleCalendar({ cases }: { cases: SampleCalendarCase[] }) {
 
         <p className="text-xs leading-relaxed text-muted-foreground">
           今年の予算{yen(active.budget)}・{active.householdSize}人世帯の一例です。空いた月は、来年以降の買い足しで埋めていく想定です。
-          {active.includesEstimate && "年間優待価値には、金額の記載がない優待を当サイトのルールで換算した値を含みます。"}
+          {/* 試算を含むこと・推奨ではないことはトップ末尾の「重要な注意事項」にまとめている */}
         </p>
       </div>
 

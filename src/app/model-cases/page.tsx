@@ -3,6 +3,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { DATA_LAST_UPDATED } from "@/lib/yutai-data";
 import { MODEL_CASES, runModelCase } from "@/lib/model-cases";
 import { buildPageMetadata } from "@/lib/seo";
+import { PageNotes } from "@/components/common/PageNotes";
 
 // 下書き段階のページ。説明文は運営者が書くため、公開前は noindex・ナビ未リンク・sitemap 非掲載にしている。
 // 説明文の下書きは `node --import ./scripts/ts-alias-register.mjs scripts/generate-model-cases-draft.mts`
@@ -33,7 +34,6 @@ export default function ModelCasesPage() {
           <p className="text-sm leading-relaxed text-muted-foreground">
             代表的な生活パターンを入力したときに、診断と同じ計算で組み立てた優待カレンダーの例です。
             データ基準日 {DATA_LAST_UPDATED} 時点の掲載データから自動で算出しています。
-            条件に合う一例であり、特定の銘柄の購入を勧めるものではありません。
           </p>
         </header>
 
@@ -73,10 +73,23 @@ export default function ModelCasesPage() {
           </section>
         ))}
 
-        <p className="text-xs text-muted-foreground">
-          ※ 参考情報であり、投資勧誘ではありません。投資判断はご自身の責任でお願いします
-          (<Link href="/terms" className="underline">利用規約</Link>)。計算方法は<Link href="/method#calendar" className="underline">算出方法</Link>をご覧ください。
-        </p>
+        {/* 注意書きはここに集約する(本文の各セクションでは繰り返さない) */}
+        <PageNotes
+          items={[
+            <>
+              各例は条件に合う一例で、特定の銘柄の購入を勧めるものではありません。計算方法は
+              <Link href="/method#calendar" className="underline">算出方法</Link>をご覧ください。
+            </>,
+            <>
+              必要投資額は株価基準日時点の株価 × 最低株数の目安です。年間優待価値には、公式資料に金額の記載がない優待を当サイトの換算ルールで換算した試算を含む場合があります(
+              <Link href="/method#annual-value" className="underline">算出方法</Link>)。
+            </>,
+            <>
+              本ページは情報提供を目的とした参考情報であり、投資助言・投資勧誘ではありません。投資判断はご自身の責任でお願いします(
+              <Link href="/terms" className="underline">利用規約</Link>)。
+            </>,
+          ]}
+        />
       </div>
     </div>
   );

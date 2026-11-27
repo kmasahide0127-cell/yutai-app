@@ -244,7 +244,7 @@ export function buildReceiptFlow(yutai: Yutai, today: Date = new Date()): Receip
     title: "1. 買い付けの期限(権利付最終日)",
     body:
       `今日以降で最初に来る${est.requiredRecords > 1 ? "名簿記録日" : "基準日"}は${firstRec.label}です。` +
-      `この日の株主名簿に載るには、権利付最終日の${dateText(firstRec.cum)}(概算)の取引終了までに${shares}を買い付けておく必要があります。` +
+      `この日の株主名簿に載るには、権利付最終日の${dateText(firstRec.cum)}の取引終了までに${shares}を買い付けておく必要があります。` +
       (est.missedCurrentCycle ? "今月の権利付最終日はすでに過ぎているため、今月の基準日は数えていません。" : ""),
   });
 
@@ -278,8 +278,7 @@ export function buildReceiptFlow(yutai: Yutai, today: Date = new Date()): Receip
       `条件を満たして最初に対象となる基準日は${recordDateLabel(yutai, est.qualifyingRightsDate).label}で、受取見込みは${ymText(est.estimatedReceipt)}頃です` +
       (lag !== undefined
         ? `(基準日から${lag}ヶ月後に届く・付与されるという掲載データの値で算出)。`
-        : "(この銘柄の発送時期は掲載データに記録していないため、基準日から3ヶ月後という当サイトの既定値で概算しています)。") +
-      "実際の発送・付与の時期は企業の案内で確認してください。",
+        : "(この銘柄の発送時期は掲載データに記録していないため、基準日から3ヶ月後という当サイトの既定値で算出)。"),
   });
   return steps;
 }
@@ -354,6 +353,140 @@ export function buildUsageForms(yutai: Yutai): UsageForm[] {
     }
   }
   return [...byQuote.values()];
+}
+
+// ── 3-2. 使い方の具体像 ──────────────────────────
+
+// 家族の人数で割って見せる意味がある業種。
+// - 枚数: 1人1枚ずつ使う食事・入場・乗車の券
+// - 金額: 主な業種(categories[0])が飲食の銘柄だけ。QUOカード・商品券・ECのクーポンなどは
+//   人数で割っても使い方の目安にならないため金額では割らない。
+const PER_PERSON_TICKET_CATEGORIES = ["外食", "カフェ", "エンタメ", "交通", "航空"];
+const PER_PERSON_VALUE_CATEGORIES = ["外食", "カフェ"];
+const HOUSEHOLD_SIZES = [2, 4];
+// 「対象外」「利用不可」など、利用先の範囲を狭める記載
+const EXCLUSION_RE = /対象外|利用不可|利用できない|使えない/;
+// 株数・保有期間・契約の有無で「対象外」になる記載は受け取る人の条件であって利用先の話ではないため除く
+const ELIGIBILITY_RE = /株|保有|未満|年以上|契約/;
+
+/** n を k 人で分けたときの1人あたり枚数。割り切れないときは「2〜3枚」のように幅で示す */
+function ticketsPerPerson(n: number, k: number): string {
+  const lo = Math.floor(n / k);
+  return n % k === 0 ? `${lo}枚` : `${lo}〜${lo + 1}枚`;
+}
+
+/**
+ * 最低株数で1年間に受け取る枚数。説明文の先頭1文(= 最低株数の内容)から、次の書き方のときだけ読む。
+ * - 「年間10枚」: そのまま
+ * - 「5枚を年2回」「各5枚」(年N回): 枚数 × 権利確定月の数
+ * - 権利確定月が年1回で、先頭1文に枚数が1つだけ書かれている: その枚数
+ *   (「3年以上保有で12枚」のような保有期間による増枚は数えない)
+ * それ以外(1回あたりか年間かが読み取れない書き方)は推測で決めず null を返す。
+ */
+export function annualTicketCount(yutai: Yutai): number | null {
+  // 保有期間による増枚(「3年以上保有で12枚」)は最低条件の枚数ではないため除いて読む
+  const first = firstSentence(yutai.description).replace(/、[0-9]+年以上[^、。]*?[0-9]+枚/g, "");
+  // 先頭1文が最低株数以外の株数の内容(例: 「500株ごとに1枚」で最低株数は100株)なら読まない
+  const shares = first.match(/([0-9][0-9,]*)株/);
+  if (shares && Number(shares[1].replace(/,/g, "")) !== yutai.minShares) return null;
+  const annual = first.match(/年間([0-9]+)枚/);
+  if (annual) return Number(annual[1]);
+  const perTime = first.match(/([0-9]+)枚を年([0-9])回/) ?? first.match(/各([0-9]+)枚/);
+  if (perTime) {
+    const times = perTime[2] ? Number(perTime[2]) : yutai.rightsMonths.length;
+    return times === yutai.rightsMonths.length ? Number(perTime[1]) * times : null;
+  }
+  const counts = [...first.matchAll(/([0-9]+)枚/g)];
+  if (yutai.rightsMonths.length === 1 && counts.length === 1) return Number(counts[0][1]);
+  return null;
+}
+
+/** 1回あたりの金額。「各2,000円」と書かれ、権利確定月の数を掛けると年間優待価値に一致するときだけ返す */
+function perDeliveryValue(yutai: Yutai): number | null {
+  const m = firstSentence(yutai.description).match(/各([0-9][0-9,]*)円/);
+  if (!m) return null;
+  const v = Number(m[1].replace(/,/g, ""));
+  return v * yutai.rightsMonths.length === yutai.annualValue ? v : null;
+}
+
+/**
+ * 銘柄ページ「使い方の具体像」の段落。掲載データ(説明文・利用先ブランド・年間優待価値・権利確定月・
+ * 出費カテゴリ)から、受け取る量と時期、記載に名前がある利用先、家族の人数で分けたときの目安を文にする。
+ *
+ * 書かないもの(データにないため): 有効期限、1回に使える枚数、ポイントの使える店舗の一般論、
+ * 1回の食事代のような利用額の仮定。人数での換算は「年間の金額・枚数 ÷ 人数」の割り算だけにする。
+ * 年間優待価値が当サイトの試算(annualValueIsEstimate)の銘柄では、金額を人数で割ると
+ * 試算値が事実のように見えるため、金額ではなく枚数でだけ換算する。
+ */
+export function buildUsagePicture(yutai: Yutai): string[] {
+  if (!hasActiveYutai(yutai) || !isAnnualizedYutai(yutai)) return [];
+  const out: string[] = [];
+  const base = `最低株数(${yutai.minShares.toLocaleString("ja-JP")}株)`;
+  const months = monthList(yutai.rightsMonths);
+  const times = yutai.rightsMonths.length;
+  const tickets = annualTicketCount(yutai);
+  const exact = !yutai.annualValueIsEstimate && yutai.annualValue > 0;
+
+  // 1. 受け取る量と時期
+  if (exact) {
+    const per = perDeliveryValue(yutai);
+    if (times === 1) {
+      out.push(`${base}では、${months}の権利確定分として年1回、${yen(yutai.annualValue)}相当を受け取る形です。`);
+    } else if (per !== null) {
+      out.push(`${base}では、${months}の年${times}回に${yen(per)}相当ずつ、年間で${yen(yutai.annualValue)}相当を受け取る形です。`);
+    } else {
+      out.push(`${base}では年間${yen(yutai.annualValue)}相当で、受け取りの機会は${months}の年${times}回です。`);
+    }
+  } else if (tickets !== null) {
+    out.push(`${base}では年間${tickets}枚で、受け取りの機会は${months}の年${times}回です。`);
+  }
+
+  // 2. 記載に名前がある利用先と、範囲を狭める記載
+  const sentences = splitSentences(yutai.description);
+  const exclusionClauses = sentences
+    .flatMap((s) => splitTopLevelClauses(s.replace(/。$/, "")))
+    .map((c) => c.trim())
+    .filter((c) => EXCLUSION_RE.test(c) && !ELIGIBILITY_RE.test(c));
+  const named = yutai.brands.filter(
+    (b) => yutai.description.includes(b) && !exclusionClauses.some((c) => c.includes(b)),
+  );
+  if (named.length > 0) {
+    out.push(`優待内容の記載に利用先として名前が出てくるのは${named.slice(0, 6).join("・")}${named.length > 6 ? `など${named.length}件` : ""}です。`);
+  } else if (yutai.brands.length > 0) {
+    out.push(
+      `掲載データでは${yutai.brands.slice(0, 6).join("・")}${yutai.brands.length > 6 ? `など${yutai.brands.length}件` : ""}を関連ブランドとして対応付けていますが、` +
+        "優待をどの店舗・サービスで使えるかは優待内容の記載にありません。",
+    );
+  }
+  for (const c of exclusionClauses.slice(0, 2)) {
+    out.push(`利用先については「${c}」との記載があります。`);
+  }
+
+  // 3. 家族の人数で分けたときの目安(割り算のみ)
+  if (yutai.categories.some((c) => PER_PERSON_TICKET_CATEGORIES.includes(c))) {
+    if (exact && PER_PERSON_VALUE_CATEGORIES.includes(yutai.categories[0])) {
+      const parts = HOUSEHOLD_SIZES.map((k) => {
+        const v = yutai.annualValue / k;
+        return `${k}人なら1人あたり年${Number.isInteger(v) ? "" : "約"}${yen(Math.floor(v))}相当`;
+      });
+      out.push(`家族で分けて使う場合、${parts.join("、")}です。`);
+    } else if (!exact && tickets !== null) {
+      // 人数より枚数が少ないと「0〜1枚」になり目安にならないため、その人数は出さない
+      const parts = HOUSEHOLD_SIZES.filter((k) => tickets >= k).map(
+        (k) => `${k}人なら1人あたり${ticketsPerPerson(tickets, k)}`,
+      );
+      if (parts.length > 0) out.push(`年間${tickets}枚を家族で分ける場合、${parts.join("、")}です。`);
+    }
+  }
+
+  // 4. 家計のどの出費に充てるか(出費カテゴリの対応付け)
+  const expenses = getMatchingExpenseCategoriesForYutai(yutai);
+  if (expenses.length > 0) {
+    out.push(`家計では「${expenses.join("」「")}」の出費に充てる使い方に対応付けています。`);
+  }
+
+  // 受け取る量も利用先も書けず、出費カテゴリの1文だけになる場合は段落として出さない
+  return out.length >= 2 ? out : [];
 }
 
 /** 銘柄が出費カテゴリに入っている根拠(一致した業種ジャンル・ライフスタイルタグ) */
