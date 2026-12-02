@@ -1,17 +1,20 @@
-# STATUS(60行以内。作業を終えるたびに更新する)
+# STATUS(30行以内。作業の区切りで更新。次の会話はまずここを読む)
 
-更新: 2026-11-29
+更新: 2026-12-02
 
-## 本番の版
-- Vercel(main への push で自動デプロイ): main の `4278762` のはず(本番の画面・Vercel の記録は未確認)
+## 現状
+- 本番は Cloudflare Pages(プロジェクト `yutai-match`、yutai-match.com、2026-11-26〜)。Vercel は旧ホスト(main への push で Vercel にもデプロイされる。DNS を戻せばロールバック可)
+- 本番(Pages, branch=main): main の `4278762` の想定(未確認)
+- 作業ブランチ `feat/site-improvement`: ガイド4本・「運営者の実践」ページ(下書き)・銘柄ページの「使い方の具体像」・トップの追加・トークン節約の設定(2026-12-02、`.claude/settings.json` の Read 除外、CLAUDE.md の整理、詳細は `docs/project-guide.md` へ)。未マージ
 
-## main の最新コミット
-- `4278762` chore: Cloudflare Pages 移行用に静的書き出しビルド(build:pages)を追加(2026-11-26、origin/main と同じ)
+## 決定事項
+- 本番デプロイ・DNS・ドメインの変更は利用者に確認してから行う
+- `feat/ga4-analytics` は main に入れない(GA 導入は利用者が別途判断)
 
-## 未解決の不具合・作業中
-- `feat/site-improvement`(main より3コミット先): ガイド4本・「運営者の実践」ページ(下書き)・銘柄ページの「使い方の具体像」・トップの追加。未マージ
-- `chore/cloudflare-pages-migration`: Cloudflare Pages への移行(未完了)
+## 未完了
+- `feat/site-improvement` の main へのマージ(内容の確認待ち)
+- MCP サーバーの整理(未使用のものを無効化するか)は利用者の指示待ち
 
-## 次にやること
-- feat/site-improvement を確認して main にマージするか決める
-- Cloudflare Pages への移行を進めるか決める
+## 次の一手
+1. feat/site-improvement を確認して main にマージするか決める
+2. マージ後、`npm run build:pages` → Pages へデプロイ(利用者に確認してから)

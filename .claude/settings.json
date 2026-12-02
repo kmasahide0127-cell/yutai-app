@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./.next/**)",
+      "Read(./.open-next/**)",
+      "Read(./out/**)",
+      "Read(./dist/**)",
+      "Read(./build/**)",
+      "Read(./.vercel/**)",
+      "Read(./.wrangler/**)",
+      "Read(./coverage/**)",
+      "Read(./.scratch/**)",
+      "Read(./**/__pycache__/**)",
+      "Read(./**/*.tsbuildinfo)",
+      "Read(./package-lock.json)",
+      "Read(./pnpm-lock.yaml)",
+      "Read(./**/*.lock)",
+      "Read(./**/*.log)",
+      "Read(./**/*.min.js)",
+      "Read(./**/*.png)",
+      "Read(./**/*.jpg)",
+      "Read(./**/*.jpeg)",
+      "Read(./**/*.webp)",
+      "Read(./**/*.gif)",
+      "Read(./**/*.avif)",
+      "Read(./**/*.ico)",
+      "Read(./**/*.pdf)",
+      "Read(./**/*.mp4)",
+      "Read(./**/*.mov)",
+      "Read(./**/*.webm)",
+      "Read(./**/*.ttf)",
+      "Read(./**/*.otf)",
+      "Read(./**/*.woff)",
+      "Read(./**/*.woff2)",
+      "Read(./docs/model-cases-draft.md)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
