@@ -22,5 +22,5 @@
 ## 復旧ブランチ（2026-12-09）
 - リモート: https://github.com/kmasahide0127-cell/yutai-app.git
 - main の最新コミット: `3ca07c6`（復旧ブランチの基点）
-- 復旧ブランチ: `restore-from-icloud`（iCloud 側にだけあった内容を main の上に載せたもの。main には未マージ）
+- 復旧ブランチ: `restore-from-icloud`（iCloud 側にだけあった内容を main の上に載せたもの）。**main に未マージ。取り込むと本番に自動デプロイされる**
 - 要確認: 1 件（一覧は ~/dev-work/review-needed.md。反映していない） — docs/STATUS.md・project-guide.md・.claude/settings.json を追加。out/・.scratch/ は生成物・作業用のため除外
