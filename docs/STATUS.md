@@ -18,3 +18,9 @@
 ## 次の一手
 1. feat/site-improvement を確認して main にマージするか決める
 2. マージ後、`npm run build:pages` → Pages へデプロイ(利用者に確認してから)
+
+## 復旧ブランチ（2026-12-09）
+- リモート: https://github.com/kmasahide0127-cell/yutai-app.git
+- main の最新コミット: `3ca07c6`（復旧ブランチの基点）
+- 復旧ブランチ: `restore-from-icloud`（iCloud 側にだけあった内容を main の上に載せたもの。main には未マージ）
+- 要確認: 1 件（一覧は ~/dev-work/review-needed.md。反映していない） — docs/STATUS.md・project-guide.md・.claude/settings.json を追加。out/・.scratch/ は生成物・作業用のため除外
