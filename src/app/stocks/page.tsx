@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 import { AppHeader } from "@/components/AppHeader";
-import { AdSenseScript } from "@/components/common/AdSenseScript";
 import { StocksListFromQuery, StocksListView } from "@/components/stocks/StocksListView";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -19,7 +18,6 @@ export default function StocksListPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AppHeader />
-      <AdSenseScript />
       <Suspense fallback={<StocksListView query={{ category: null, expense: null, month: null }} />}>
         <StocksListFromQuery />
       </Suspense>

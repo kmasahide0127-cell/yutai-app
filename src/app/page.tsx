@@ -5,9 +5,9 @@ import { AppHeader } from "@/components/AppHeader";
 import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, isAnnualizedYutai, isVerifiedYutai } from "@/lib/yutai-data";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
-import AdUnit from "@/components/common/AdUnit";
 import { ProductSearchForm } from "@/components/search/ProductSearchForm";
 import { GUIDES } from "@/lib/guides";
+import { ARTICLES } from "@/lib/articles";
 
 export const metadata: Metadata = {
   title: { absolute: "優待マッチ - 生活逆引き型 株主優待マッチング" },
@@ -268,7 +268,6 @@ export default function Home() {
           </div>
         </section>
 
-        <AdUnit format="horizontal" className="py-2" />
 
         {/* ── 4. 年間優待カレンダー例 ── */}
         <section aria-labelledby="calendar-heading">
@@ -352,6 +351,34 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── 6.3 データ分析記事・ガイド・運営者情報への導線 ── */}
+        <section aria-labelledby="articles-heading">
+          <h2 id="articles-heading" className="text-base font-bold text-foreground mb-2">
+            データ分析記事
+          </h2>
+          <p className="text-xs text-muted-foreground leading-relaxed mb-4">
+            掲載データを集計し、利回り・必要投資額・権利確定月・継続保有条件などの全体像を図表で整理しました。各記事に計算方法と出典を付けています。
+          </p>
+          <ul className="space-y-2">
+            {ARTICLES.slice(0, 4).map((a) => (
+              <li key={a.slug}>
+                <Link prefetch={false}
+                  href={`/articles/${a.slug}`}
+                  className="block border border-border rounded-xl p-4 bg-card hover:bg-muted/50 transition-colors"
+                >
+                  <p className="font-semibold text-sm text-primary underline mb-1">{a.title}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{a.description}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            <Link href="/articles" className="text-primary underline">記事の一覧(全{ARTICLES.length}本)</Link>
+            <Link href="/guide" className="text-primary underline">ガイド(全{GUIDES.length}本)</Link>
+            <Link href="/about" className="text-primary underline">運営者とデータの確かめ方(このサイトについて)</Link>
+          </p>
+        </section>
+
         {/* ── 6.4 ガイド記事(読み物)への導線 ── */}
         <section aria-labelledby="guide-articles-heading">
           <h2 id="guide-articles-heading" className="text-base font-bold text-foreground mb-2">
@@ -425,7 +452,6 @@ export default function Home() {
           </div>
         </section>
 
-        <AdUnit format="horizontal" className="py-2" />
 
         {/* ── 8. 注意事項・免責 ── */}
         <section aria-labelledby="disclaimer-heading">

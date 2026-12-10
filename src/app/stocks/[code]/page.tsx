@@ -19,7 +19,6 @@ import { AppHeader } from "@/components/AppHeader";
 import { FirstReceiptSection, ReceiptFlowSection, StockFaqSection } from "@/components/stock/StockDateSections";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
-import AdUnit from "@/components/common/AdUnit";
 import AffiliateBanner from "@/components/AffiliateBanner";
 import { serializeJsonLd } from "@/lib/utils";
 import { buildStockCommentary } from "@/lib/stock-commentary";
@@ -73,6 +72,9 @@ export async function generateMetadata({
       : `${yutai.name}(${yutai.code}) 株主優待`,
     description,
     alternates: { canonical: `/stocks/${yutai.code}` },
+    // 廃止銘柄のページは「廃止された事実」だけの短い内容で、検索に出す価値が低いため noindex にする
+    // (ページ自体は残し、他のページからのリンクは辿れる。sitemap からも外している)
+    ...(abolished ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `${yutai.name}(${yutai.code}) - 株主優待情報 | 優待マッチ`,
       description,
@@ -547,7 +549,6 @@ export default async function StockDetailPage({
           </Link>
         </section>
 
-        <AdUnit format="horizontal" className="my-2" />
 
         {/* 関連銘柄 */}
         {relatedYutai.length > 0 && (

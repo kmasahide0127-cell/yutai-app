@@ -13,7 +13,6 @@ import {
   type ExperienceMatch,
   type ExperienceSortMode,
 } from "@/lib/experience-matching";
-import { AdSenseScript } from "@/components/common/AdSenseScript";
 import { ModeTabs } from "@/components/search/ModeTabs";
 import { ExperienceInterestForm } from "@/components/experience/ExperienceInterestForm";
 import { ExperienceMatchCard } from "@/components/experience/ExperienceMatchCard";
@@ -90,7 +89,6 @@ export function ExperiencesView({
   return (
     <>
       {/* 入力画面(検索前・選択前)には広告タグを読み込まない */}
-      {submitted && <AdSenseScript />}
       <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 py-8">
         <nav className="text-xs text-muted-foreground">
           <Link href="/" className="hover:underline">

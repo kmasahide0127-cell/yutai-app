@@ -6,6 +6,7 @@ import { AdSenseScript } from "@/components/common/AdSenseScript";
 import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, hasActiveYutai } from "@/lib/yutai-data";
 import { CHANGELOG } from "@/lib/changelog-data";
 import { GUIDES } from "@/lib/guides";
+import { ARTICLES } from "@/lib/articles";
 
 function formatDate(dateStr: string): string {
   const [y, m, d] = dateStr.split("-");
@@ -196,6 +197,35 @@ export default function AboutPage() {
           </ol>
         </section>
 
+        {/* 編集方針(記事・ガイド・掲載データに共通) */}
+        <section className="space-y-3 text-sm leading-relaxed" id="editorial-policy">
+          <h2 className="font-bold text-base text-foreground">編集方針・情報の正確性について</h2>
+          <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+            <li>
+              <strong className="text-foreground">事実と試算を分けて書きます</strong>: 企業の公式資料で確認できる事実(優待内容・必要株数・権利確定月・継続保有条件)と、
+              当サイトが計算した値(年間価値の換算、利回り、到着月の概算)を区別して表示し、後者には算出方法へのリンクを付けます。
+            </li>
+            <li>
+              <strong className="text-foreground">確認できないことは書きません</strong>: 公式資料に記載がない事項を推測で補いません。確認できていない場合は「確認できていない」と表示します。
+            </li>
+            <li>
+              <strong className="text-foreground">記事の数字は掲載データから計算します</strong>: <Link href="/articles" className="text-primary underline">データ分析記事</Link>(全{ARTICLES.length}本)と
+              <Link href="/guide" className="text-primary underline">ガイド</Link>の件数・金額・割合は、掲載データからビルド時に計算し、計算方法と出典を各記事に載せています。他のサイトの文章は転載しません。
+            </li>
+            <li>
+              <strong className="text-foreground">投資の助言・銘柄の推奨をしません</strong>: 「買うべき」「おすすめ銘柄」といった表現や、利回りの高い順に銘柄を並べて勧める紹介は行いません。
+              記事に出てくる銘柄は集計の例で、並びは証券コード順です。
+            </li>
+            <li>
+              <strong className="text-foreground">広告と内容を切り離します</strong>: 広告収入の有無で、掲載内容・数値・並び順を変えません。広告は本文が十分にある記事・ガイド・解説ページに限って表示します。
+            </li>
+            <li>
+              <strong className="text-foreground">誤りは訂正して記録します</strong>: 誤りの指摘は<Link href="/contact" className="text-primary underline">お問い合わせ</Link>で受け付け、確認のうえ修正し、
+              反映した内容を<Link href="/changelog" className="text-primary underline">更新履歴</Link>に日付つきで残します。
+            </li>
+          </ul>
+        </section>
+
         <section className="space-y-3 text-sm leading-relaxed">
           <h2 className="font-bold text-base text-foreground">更新頻度</h2>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
@@ -291,7 +321,7 @@ export default function AboutPage() {
         <section className="space-y-2 text-sm">
           <h2 className="font-bold text-base text-foreground">技術情報</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Next.js (App Router) + TypeScript で構築。Vercel でホスティング。
+            Next.js (App Router) + TypeScript で構築。Cloudflare Pages でホスティング。
             ユーザーデータはすべてブラウザ内（localStorage）に保存し、
             サーバーへの個人情報送信は行いません。
           </p>
@@ -306,13 +336,14 @@ export default function AboutPage() {
             <li><Link href="/contact" className="text-primary underline">お問い合わせ</Link></li>
             <li><Link href="/stocks" className="text-primary underline">全銘柄一覧</Link></li>
             <li><Link href="/method" className="text-primary underline">算出方法</Link></li>
+            <li><Link href="/articles" className="text-primary underline">データ分析記事</Link>(全{ARTICLES.length}本)</li>
             <li><Link href="/guide" className="text-primary underline">株主優待のガイド</Link>(全{GUIDES.length}本)</li>
             <li><Link href="/changelog" className="text-primary underline">掲載データの更新履歴</Link></li>
           </ul>
         </section>
 
         <p className="text-xs text-muted-foreground pt-2">
-          ページ更新日: 2026年11月18日
+          ページ更新日: 2026年12月10日
         </p>
       </div>
     </div>

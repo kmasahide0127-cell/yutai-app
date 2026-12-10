@@ -3,6 +3,7 @@ import { YUTAI_LIST, hasActiveYutai, isAbolishedYutai } from "@/lib/yutai-data";
 import { EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
+import { ARTICLES } from "@/lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
@@ -17,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/search`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/experiences`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/guide`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${baseUrl}/articles`, lastModified: new Date(ARTICLES[0].updated), changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/method`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/changelog`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     { url: `${baseUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
@@ -32,9 +34,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  // 廃止銘柄の詳細ページも「廃止された」事実を伝える価値があるため含める
+  // 廃止銘柄の詳細ページは本文が短く noindex にしているため sitemap に載せない(src/app/stocks/[code]/page.tsx)
   const stockPages: MetadataRoute.Sitemap = YUTAI_LIST
-    .filter((y) => hasActiveYutai(y) || isAbolishedYutai(y))
+    .filter((y) => hasActiveYutai(y) && !isAbolishedYutai(y))
     .map((yutai) => ({
       url: `${baseUrl}/stocks/${yutai.code}`,
       lastModified: yutai.lastVerified ? new Date(yutai.lastVerified) : now,
@@ -49,7 +51,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...corePages, ...guidePages, ...expensePages, ...stockPages];
+  const articlePages: MetadataRoute.Sitemap = ARTICLES.map((a) => ({
+    url: `${baseUrl}/articles/${a.slug}`,
+    lastModified: new Date(a.updated),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
+  return [...corePages, ...guidePages, ...articlePages, ...expensePages, ...stockPages];
 }
 
 // output: "export"(Cloudflare Pages 向け静的書き出し)ではメタデータルートの静的指定が必須
