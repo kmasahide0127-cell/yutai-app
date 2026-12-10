@@ -1,0 +1,17 @@
+# STATUS(30行以内。作業の区切りで更新)
+
+更新: 2026-12-10
+
+## 現状
+- 本番は Cloudflare Pages(yutai-match.com)。main への取り込みで自動デプロイされる想定
+- PR #27 `feat/articles`: データ分析記事12本(/articles)・About の編集方針・導線・広告タグの整理(銘柄ページ含む)。**マージ待ち(マージはしない)**
+- 記事の数値は src/lib/article-stats.ts がビルド時に YUTAI_LIST から計算する。本文に数値を直書きしない
+
+## 次の一手
+1. PR #27 の CI を確認してマージ
+2. マージ後、本番で ads.txt・/articles・sitemap を確認してから AdSense の再審査を申請する
+
+## 注意
+- iCloud 側の作業コピー(Dev/yutai-app)は git なし・データ290件で古い。作業は ~/dev-work/yutai-app で行う
+- `google-adsense-account` の meta は main のコードに無い(AdSense 側の確認方法を要確認)
+- 未マージの別作業: `feat/site-improvement`(ガイド追加・運営者の実践・トークン節約設定)、`restore-from-icloud`
