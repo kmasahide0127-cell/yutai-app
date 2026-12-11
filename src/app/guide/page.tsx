@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
-import { AdSenseScript } from "@/components/common/AdSenseScript";
 import { buildPageMetadata } from "@/lib/seo";
 import { GUIDES } from "@/lib/guides";
 import { DATA_STATS } from "@/lib/yutai-data";
@@ -16,7 +15,6 @@ export default function GuideIndexPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AppHeader />
-      <AdSenseScript />
       <div className="mx-auto max-w-2xl min-w-0 space-y-8 px-4 py-8">
         <nav className="text-xs text-muted-foreground">
           <Link href="/" className="hover:underline">トップ</Link>

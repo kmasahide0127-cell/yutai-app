@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/search", label: "商品名で探す" },
   { href: "/experiences", label: "体験から探す" },
   { href: "/stocks", label: "銘柄一覧" },
+  { href: "/articles", label: "記事" },
 ] as const;
 
 /**

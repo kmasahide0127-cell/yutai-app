@@ -7,7 +7,6 @@ import { YUTAI_LIST } from "@/lib/yutai-data";
 import { searchProducts, type BrandResolution } from "@/lib/product-search";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { BRAND_DATA_LAST_UPDATED } from "@/lib/brand-data";
-import { AdSenseScript } from "@/components/common/AdSenseScript";
 import { ProductSearchForm } from "@/components/search/ProductSearchForm";
 import { ModeTabs } from "@/components/search/ModeTabs";
 import {
@@ -116,7 +115,6 @@ export function SearchView({ rawQuery, guide }: { rawQuery: string; guide: React
   return (
     <>
       {/* 入力画面(検索前・選択前)には広告タグを読み込まない */}
-      {result && <AdSenseScript />}
       <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 py-8">
         <nav className="text-xs text-muted-foreground">
           <Link href="/" className="hover:underline">
