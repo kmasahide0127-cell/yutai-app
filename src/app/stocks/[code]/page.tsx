@@ -21,6 +21,9 @@ import { FirstReceiptSection, ReceiptFlowSection, StockFaqSection } from "@/comp
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import AffiliateBanner from "@/components/AffiliateBanner";
+import { calendarMonths } from "@/lib/landing-data";
+import { budgetBandOf } from "@/lib/budget-bands";
+import { benefitKindOf } from "@/lib/article-stats";
 import { serializeJsonLd } from "@/lib/utils";
 import { nextRightsLastTradingDay } from "@/lib/stock-guide";
 import { CHANGELOG } from "@/lib/changelog-data";
@@ -124,6 +127,9 @@ export default async function StockDetailPage({
   const abolishedNotice = getAbolishedNotice(yutai);
   const firstReceipt = estimateFirstReceipt(yutai);
   const nextCum = nextRightsLastTradingDay(yutai);
+  // カレンダーの着地ページがあるのは今月を含む6か月だけ。権利付最終日の月が範囲外ならリンクしない
+  const nextCumSlug = nextCum ? `${nextCum.cum.getFullYear()}-${String(nextCum.cum.getMonth() + 1).padStart(2, "0")}` : null;
+  const calendarSlug = nextCumSlug && calendarMonths().some((m) => `${m.year}-${String(m.month).padStart(2, "0")}` === nextCumSlug) ? nextCumSlug : null;
   const stockChangelog = CHANGELOG.filter((c) => c.code === yutai.code).sort((a, b) => b.date.localeCompare(a.date));
   const reportHref = `mailto:yutaiinfoshare@gmail.com?subject=${encodeURIComponent(`【誤りの報告】${yutai.name}(${yutai.code})`)}&body=${encodeURIComponent(`銘柄コード: ${yutai.code}\n銘柄名: ${yutai.name}\n誤りと思われる箇所:\n根拠(公式ページのURLなど):\n`)}`;
   const matchingExpenseCategories = getMatchingExpenseCategoriesForYutai(yutai);
@@ -612,6 +618,27 @@ export default async function StockDetailPage({
             </li>
           </ul>
         </section>
+
+        {/* この銘柄が載っている切り口別の一覧 */}
+        {!abolished && annualized && (
+          <section className="space-y-2" aria-labelledby="landing-related-heading">
+            <h2 id="landing-related-heading" className="text-base font-bold">同じ切り口の銘柄一覧</h2>
+            <ul className="flex flex-wrap gap-1.5 text-xs">
+              {yutai.rightsMonths.map((m) => (
+                <li key={`m${m}`}><Link href={`/months/${m}`} className="inline-flex min-h-11 items-center rounded-md border border-border px-3 hover:bg-muted/50">{m}月に権利確定する銘柄</Link></li>
+              ))}
+              {yutai.approxInvestment <= 1_000_000 && (
+                <li><Link href={`/budget/${budgetBandOf(yutai.approxInvestment)}`} className="inline-flex min-h-11 items-center rounded-md border border-border px-3 hover:bg-muted/50">必要投資額が同じ帯の銘柄</Link></li>
+              )}
+              {benefitKindOf(yutai) && (
+                <li><Link href={`/types/${benefitKindOf(yutai)!.key}`} className="inline-flex min-h-11 items-center rounded-md border border-border px-3 hover:bg-muted/50">優待の種類が近い銘柄</Link></li>
+              )}
+              {nextCum && calendarSlug && (
+                <li><Link href={`/calendar/${calendarSlug}`} className="inline-flex min-h-11 items-center rounded-md border border-border px-3 hover:bg-muted/50">次の権利付最終日の月のカレンダー</Link></li>
+              )}
+            </ul>
+          </section>
+        )}
 
         {/* この銘柄の変更履歴 */}
         {stockChangelog.length > 0 && (

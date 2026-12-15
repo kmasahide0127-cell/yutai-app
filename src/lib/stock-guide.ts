@@ -195,7 +195,7 @@ function cumDateForDay(year: number, month: number, day: number): Date {
   return rightsLastTradingDayFor(new Date(year, month - 1, day));
 }
 
-function recordDateLabel(yutai: Yutai, ym: YearMonth): { label: string; cum: Date } {
+export function recordDateLabel(yutai: Yutai, ym: YearMonth): { label: string; cum: Date } {
   const day = explicitRecordDays(yutai).get(ym.month);
   if (day !== undefined) {
     return { label: `${ym.year}年${ym.month}月${day}日`, cum: cumDateForDay(ym.year, ym.month, day) };

@@ -50,6 +50,7 @@ export const metadata: Metadata = {
   creator: "優待マッチ運営",
   alternates: {
     canonical: "/",
+    types: { "application/atom+xml": "/feed.xml" },
   },
   applicationName: "優待マッチ",
   appleWebApp: {

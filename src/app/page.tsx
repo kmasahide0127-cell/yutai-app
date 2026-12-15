@@ -6,6 +6,8 @@ import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, isAnnualizedYutai } from "@/
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
+import { LandingLinks } from "@/components/landing/LandingLinks";
+import { calendarMonths } from "@/lib/landing-data";
 import { ARTICLES } from "@/lib/articles";
 import { MODEL_CASES, runModelCase } from "@/lib/model-cases";
 
@@ -162,6 +164,8 @@ export default function Home() {
           </p>
           <MonthBars counts={monthCounts} max={maxCount} />
         </section>
+
+        <LandingLinks calendarSlugs={calendarMonths().map((m) => `${m.year}-${String(m.month).padStart(2, "0")}`)} />
 
         {/* ── 4. 出費カテゴリ ── */}
         <section aria-labelledby="category-heading">

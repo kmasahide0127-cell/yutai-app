@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ARTICLES } from "@/lib/articles";
 import { GUIDES } from "@/lib/guides";
-import { EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
+import { EXPENSE_SLUGS } from "@/lib/expense-slugs";
+import { BENEFIT_KINDS } from "@/lib/benefit-kinds";
+import { BUDGET_BANDS } from "@/lib/budget-bands";
+import { BRAND_PAGE_SLUGS } from "@/lib/landing-slugs";
 import { siteConfig } from "@/config/site";
 import { serializeJsonLd } from "@/lib/utils";
 
@@ -37,10 +40,17 @@ function labelOf(parent: string | undefined, segment: string): string {
   if (parent === "articles") return ARTICLES.find((a) => a.slug === segment)?.title ?? segment;
   if (parent === "guide") return GUIDES.find((g) => g.slug === segment)?.title ?? segment;
   if (parent === "expense") {
-    return Object.entries(EXPENSE_CATEGORY_SLUGS).find(([, slug]) => slug === segment)?.[0] ?? segment;
+    return Object.entries(EXPENSE_SLUGS).find(([, slug]) => slug === segment)?.[0] ?? segment;
   }
   if (parent === "stocks") return `${segment}`;
   if (parent === "months") return `${segment}月`;
+  if (parent === "budget") return BUDGET_BANDS.find((b) => b.key === segment)?.label ?? segment;
+  if (parent === "types") return BENEFIT_KINDS.find((k) => k.key === segment)?.label ?? segment;
+  if (parent === "brands") return BRAND_PAGE_SLUGS.find((b) => b.slug === segment)?.brand ?? segment;
+  if (parent === "calendar") {
+    const [y, m] = segment.split("-");
+    return `${y}年${Number(m)}月`;
+  }
   return SEGMENT_LABELS[segment] ?? segment;
 }
 
