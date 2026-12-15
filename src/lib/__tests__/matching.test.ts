@@ -496,11 +496,13 @@ describe("出費カテゴリ別の銘柄取得", () => {
   });
 
   it("getMatchingExpenseCategoriesForYutai は EXPENSE_CATEGORIES の順で該当カテゴリを返す", () => {
-    // 外食 は「外食・カフェ」と「子育て・教育」の両方の対応カテゴリに含まれる
+    // 外食は「外食・カフェ」のみ。「子育て・教育」は専用タグを持つ銘柄だけが対象
     expect(getMatchingExpenseCategoriesForYutai(makeYutai({ code: "1", categories: ["外食"] }))).toEqual([
       "外食・カフェ",
-      "子育て・教育",
     ]);
+    expect(
+      getMatchingExpenseCategoriesForYutai(makeYutai({ code: "3", lifestyleTags: ["子ども向け商品・教育"] }))
+    ).toEqual(["子育て・教育"]);
     expect(
       getMatchingExpenseCategoriesForYutai(makeYutai({ code: "2", lifestyleTags: ["ウエル活"] }))
     ).toEqual(["日用品・ドラッグストア"]);
@@ -537,10 +539,9 @@ describe("buildExpenseCategoryFacts / describePeakMonths / describeCalendarPosit
     expect(facts.peak).toEqual({ months: [3], count: 2 });
     expect(facts.coverableMonthCount).toBe(3);
     expect(facts.emptyMonths.map((e) => e.month)).toEqual([1, 2, 4, 5, 7, 8, 10, 11, 12]);
-    // 12月: 外食(R1,R2)は「外食・カフェ」「子育て・教育」の両方に数えられる。同数は定義順
+    // 12月: 外食(R1,R2)は「外食・カフェ」に数えられる
     expect(facts.emptyMonths.find((e) => e.month === 12)!.alternatives).toEqual([
       { expense: "外食・カフェ", count: 2 },
-      { expense: "子育て・教育", count: 2 },
       { expense: "交通・旅行", count: 1 },
     ]);
     expect(facts.emptyMonths.find((e) => e.month === 1)!.alternatives).toEqual([]);

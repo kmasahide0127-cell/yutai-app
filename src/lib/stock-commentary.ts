@@ -8,6 +8,7 @@
 // 文言の制約(CLAUDE.md「法的境界」): 売買を勧める表現・将来の予測は書かない。
 // 「掲載データではこういう位置にある」という事実の記述と、確認すべき点の案内にとどめる。
 
+import { formatYieldPercent } from "@/lib/yield-display";
 import { hasActiveYutai, isAnnualizedYutai, isVerifiedYutai, type Yutai } from "@/lib/yutai-data";
 import {
   EXPENSE_CATEGORY_SLUGS,
@@ -246,7 +247,7 @@ export function buildStockCommentary(yutai: Yutai, yutaiList: Yutai[]): StockCom
       const med = Math.round(median(yields) * 10) / 10;
       const cmp =
         yutai.yieldPercent > med ? "を上回っています" : yutai.yieldPercent < med ? "を下回っています" : "と同じ水準です";
-      s.push(`優待利回り${yutai.yieldPercent}%は、年換算できる掲載銘柄の中央値${med}%${cmp}。`);
+      s.push(`優待利回り${formatYieldPercent(yutai)}は、年換算できる掲載銘柄の中央値${med}%${cmp}。`);
       if (yutai.yieldPercent >= 5) {
         s.push(
           "利回りが高く見える場合は、継続保有条件・1人あたりの上限・利用できる店舗や期間などの条件で実際に使える価値が変わることがあるため、優待内容の詳細とあわせて確認してください。",

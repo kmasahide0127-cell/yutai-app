@@ -1,3 +1,4 @@
+import { formatYieldPercent } from "@/lib/yield-display";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -250,7 +251,7 @@ export default async function StockDetailPage({
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">優待利回り</p>
-                  <p className="text-lg font-bold tabular-nums">{yutai.yieldPercent}%</p>
+                  <p className="text-lg font-bold tabular-nums">{formatYieldPercent(yutai)}</p>
                 </div>
                 {/* 公式に金額の記載がない優待は、年間価値・利回りが当サイトの試算であることを明示する */}
                 {yutai.annualValueIsEstimate && (

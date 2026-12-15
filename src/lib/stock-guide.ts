@@ -10,6 +10,7 @@
 // - 数値はすべて掲載データ(yutai-data.ts)からの算出。データにない条件(有効期限・利用店舗の範囲など)は書かない。
 // - 売買を勧める表現・将来の予測は書かない。代替候補は「同じ出費カテゴリの掲載銘柄」という事実の提示にとどめる。
 
+import { rightsLastTradingDayFor } from "@/lib/trading-calendar";
 import {
   hasActiveYutai,
   isAnnualizedYutai,
@@ -191,15 +192,7 @@ export function explicitRecordDays(yutai: Yutai): Map<number, number> {
 
 /** 指定日を基準日としたときの権利付最終日(基準日が休日ならその前の営業日から、2営業日前) */
 function cumDateForDay(year: number, month: number, day: number): Date {
-  const d = new Date(year, month - 1, day);
-  const back = () => {
-    do d.setDate(d.getDate() - 1);
-    while (d.getDay() === 0 || d.getDay() === 6);
-  };
-  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1);
-  back();
-  back();
-  return d;
+  return rightsLastTradingDayFor(new Date(year, month - 1, day));
 }
 
 function recordDateLabel(yutai: Yutai, ym: YearMonth): { label: string; cum: Date } {
