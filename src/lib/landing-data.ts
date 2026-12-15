@@ -18,6 +18,8 @@ export type LandingPage = {
   title: string;
   description: string;
   h1: string;
+  /** 兄弟ページへのリンク表示名 */
+  navLabel: string;
   /** データから生成した説明文(3文以上のページだけを作る) */
   sentences: string[];
   stocks: Yutai[];
@@ -85,7 +87,7 @@ export function buildMonthPages(): LandingPage[] {
       kind: "months" as const, slug: String(m), path: `/months/${m}`,
       title: `${m}月に権利確定する株主優待一覧｜銘柄数と必要投資額`,
       description: fitDescription(`${m}月に権利確定する株主優待は掲載データで${list.length}銘柄。継続保有条件のある銘柄は${list.filter(hasHoldingCondition).length}銘柄です。`),
-      h1: `${m}月に権利確定する株主優待`,
+      h1: `${m}月に権利確定する株主優待`, navLabel: `${m}月`,
       sentences, stocks: list, hasUnsourced: unsourced(list),
     }];
   });
@@ -103,7 +105,7 @@ export function buildBudgetPages(): LandingPage[] {
       kind: "budget" as const, slug: b.key, path: `/budget/${b.key}`,
       title: `必要投資額${b.label}の株主優待一覧｜権利確定月と優待の種類`,
       description: fitDescription(`必要投資額が${b.label}の株主優待は掲載データで${list.length}銘柄。権利確定月は${months.size}か月に分かれ、年間価値の高い順に並べています。`),
-      h1: `必要投資額${b.label}の株主優待`,
+      h1: `必要投資額${b.label}の株主優待`, navLabel: b.label,
       sentences, stocks: list, hasUnsourced: unsourced(list),
     }];
   });
@@ -130,7 +132,7 @@ export function buildTypePages(): LandingPage[] {
       kind: "types" as const, slug: k.key, path: `/types/${k.key}`,
       title: `${KIND_SHORT[k.key] ?? k.label}の株主優待一覧｜権利確定月と必要投資額`,
       description: fitDescription(`${KIND_SHORT[k.key] ?? k.label}の株主優待は掲載データで${list.length}銘柄。権利確定月は${months.size}か月にわたり、必要投資額の中央値は${yen(median(list.map((y) => y.approxInvestment)))}です。`),
-      h1: `${KIND_SHORT[k.key] ?? k.label}の株主優待`,
+      h1: `${KIND_SHORT[k.key] ?? k.label}の株主優待`, navLabel: KIND_SHORT[k.key] ?? k.label,
       sentences, stocks: list, hasUnsourced: unsourced(list),
     }];
   });
@@ -149,7 +151,7 @@ export function buildBrandPages(): LandingPage[] {
       kind: "brands" as const, slug, path: `/brands/${slug}`,
       title: `${brand}に関係する株主優待一覧｜権利確定月と必要投資額`,
       description: fitDescription(`${brand}に関係する株主優待は掲載データで${list.length}銘柄。診断・商品名検索で対応づけている銘柄だけを、年間価値の高い順に並べています。`),
-      h1: `${brand}に関係する株主優待`,
+      h1: `${brand}に関係する株主優待`, navLabel: brand,
       sentences, stocks: list, hasUnsourced: unsourced(list),
     }];
   });
@@ -183,7 +185,7 @@ export function buildCalendarPages(today: Date = new Date()): LandingPage[] {
       kind: "calendar" as const, slug: `${year}-${String(month).padStart(2, "0")}`, path: `/calendar/${year}-${String(month).padStart(2, "0")}`,
       title: `${year}年${month}月の権利付最終日と対象の株主優待一覧`,
       description: fitDescription(`${year}年${month}月末が基準日の株主優待の権利付最終日は${md(cum)}。対象は掲載データで${list.length}銘柄で、銘柄ごとの権利付最終日を一覧にしています。`),
-      h1: `${year}年${month}月の権利付最終日と対象の株主優待`,
+      h1: `${year}年${month}月の権利付最終日と対象の株主優待`, navLabel: `${year}年${month}月`,
       sentences, stocks: list, hasUnsourced: unsourced(list), cumDates,
     }];
   });

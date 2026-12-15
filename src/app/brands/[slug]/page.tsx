@@ -25,5 +25,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const all = pages();
   const page = all.find((p) => p.slug === slug);
   if (!page) notFound();
-  return <LandingView page={page} siblings={all.map((p) => ({ href: p.path, label: p.h1.replace(/の株主優待$/, "").replace(/株主優待$/, "") }))} siblingsTitle="ほかのブランド" />;
+  return <LandingView page={page} siblings={all.map((p) => ({ href: p.path, label: p.navLabel }))} siblingsTitle="ほかのブランド" />;
 }
