@@ -135,6 +135,14 @@
   html {
     @apply font-sans;
   }
+  /* キーボード操作時のフォーカス表示(リンク・ボタン・開閉見出し) */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 /* ── クロスブラウザ・クロスOS 対応 ── */
@@ -260,4 +268,21 @@ svg {
 .glass-card-sticky.is-stuck {
   border-bottom-color: var(--border);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* /stocks の行。273行ぶんの長い class 文字列でHTMLが膨らまないよう1クラスにまとめる。
+   content-visibility: auto で画面外の行の描画を後回しにする */
+.stock-row {
+  @apply block rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+.stock-row p {
+  @apply mt-0.5 text-xs tabular-nums text-muted-foreground;
+}
+.stock-row p.sr-name {
+  @apply mt-0 truncate text-sm font-medium text-foreground;
+}
+.stock-row p.sr-name span {
+  @apply text-xs font-normal text-muted-foreground;
 }

@@ -34,18 +34,6 @@ export const metadata: Metadata = {
     template: "%s | 優待マッチ",
   },
   description: `あなたの毎月の出費から、それを削減できる株主優待を提案。生活逆引き型の優待マッチングアプリ(個人開発・データ取得日${formatJapaneseDate(DATA_LAST_UPDATED)})。`,
-  keywords: [
-    "株主優待",
-    "優待",
-    "節約",
-    "投資",
-    "生活費",
-    "出費削減",
-    "ライフスタイル",
-    "個人投資家",
-    "優待検索",
-    "優待マッチ",
-  ],
   authors: [{ name: "優待マッチ運営" }],
   creator: "優待マッチ運営",
   alternates: {
@@ -70,11 +58,13 @@ export const metadata: Metadata = {
     title: "優待マッチ - 生活逆引き型 株主優待マッチング",
     description: "あなたの毎月の出費から、それを削減できる株主優待を提案。",
     url: siteConfig.url,
+    images: [{ url: `${siteConfig.url}/og/default.png`, width: 1200, height: 630, alt: siteConfig.name }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "優待マッチ",
     description: "あなたの毎月の出費から、それを削減できる株主優待を提案。",
+    images: [`${siteConfig.url}/og/default.png`],
   },
   verification: {
     google: "jgPNNlbtlPcjWgzk15apXH7E7YspulIJawV0VuxF7g0",
@@ -120,7 +110,7 @@ export default function RootLayout({
                   "@type": "SearchAction",
                   target: {
                     "@type": "EntryPoint",
-                    urlTemplate: `${siteConfig.url}/stocks`,
+                    urlTemplate: `${siteConfig.url}/search?q={search_term_string}`,
                   },
                   "query-input": "required name=search_term_string",
                 },
@@ -141,7 +131,15 @@ export default function RootLayout({
             ]),
           }}
         />
-        {children}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow"
+        >
+          本文へ移動
+        </a>
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
         <SiteFooter />
         {/* 開発中のアクセスで計測を汚さないよう、本番ビルドでのみ読み込む */}
         {process.env.NODE_ENV === "production" && (

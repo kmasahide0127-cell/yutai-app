@@ -10,6 +10,7 @@
 - フェーズ2 探す導線: 一覧の並べ替え・絞り込み、トップ再構成、診断の予算ボタン、銘柄ページ強化、共通ヘッダー/パンくず/フッター(PR は下記。フェーズ1の上に積んでいる)
 - 注意: トップの月別棒グラフは /months/N へリンクするが、ページはフェーズ3で作成(それまで404)
 - フェーズ3 着地ページ: /months(12)・/budget(5)・/types(6)・/calendar(6)・/brands(10)=39ページ、/feed.xml、sitemap追加。カレンダーはビルド時点から6か月(週次ビルドで更新)
+- フェーズ4 技術面: OGP画像をビルド前にSatoriで生成(public/og/、gitignore。337枚・約22秒)、meta keywords削除、SearchAction、a11y(スキップリンク・aria-current・フォーカス)、yutai-data の型/関数分離、sitemap lastmod=データ更新日
 
 ## 次の一手
 1. PR #27 の CI を確認してマージ

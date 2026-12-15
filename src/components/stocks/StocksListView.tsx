@@ -316,28 +316,23 @@ export function StocksListView({ query }: { query: StocksQuery }) {
             </p>
           )}
           {displayedYutai.map((yutai) => (
-            <Link key={yutai.id} prefetch={false} href={`/stocks/${yutai.code}`} className="block rounded-lg border border-border bg-card p-3 hover:bg-muted/50 transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_76px]">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium truncate">{yutai.name}</p>
-                    <span className="text-xs text-muted-foreground tabular-nums shrink-0">({yutai.code})</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
+            <Link key={yutai.id} prefetch={false} href={`/stocks/${yutai.code}`} className="stock-row">
+              <div>
+                  <p className="sr-name">{yutai.name} <span>({yutai.code})</span></p>
+                  <p>
                     年間 {formatYen(yutai.annualValue)} / 利回り {formatYieldPercent(yutai)} / {yutai.rightsMonths.map((m) => `${m}月`).join("・")}確定
                   </p>
-                  <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
+                  <p>
                     必要投資額 {formatYen(yutai.approxInvestment)} / {yutai.minShares.toLocaleString()}株〜 /{" "}
                     {hasHoldingCondition(yutai) ? `継続保有条件あり${yutai.holdingRequirement ? `(${yutai.holdingRequirement})` : ""}` : "継続保有条件なし"}
                   </p>
                   {yutai.yieldPercent > YIELD_BASIS_THRESHOLD && (
-                    <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
+                    <p>
                       算出根拠: 年間優待価値 {formatYen(yutai.annualValue)} ÷ 必要投資額 {formatYen(yutai.approxInvestment)}
                       (株価基準日 {formatPriceBasisDate(yutai)}・{yutai.minShares}株)
                     </p>
                   )}
                 </div>
-              </div>
             </Link>
           ))}
         </div>

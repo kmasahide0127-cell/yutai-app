@@ -21,6 +21,7 @@ import { FirstReceiptSection, ReceiptFlowSection, StockFaqSection } from "@/comp
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import AffiliateBanner from "@/components/AffiliateBanner";
+import { ogImageFor } from "@/lib/seo";
 import { calendarMonths } from "@/lib/landing-data";
 import { budgetBandOf } from "@/lib/budget-bands";
 import { benefitKindOf } from "@/lib/article-stats";
@@ -86,12 +87,13 @@ export async function generateMetadata({
       description,
       url: `${siteConfig.url}/stocks/${yutai.code}`,
       type: "article",
-      images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: `${yutai.name} 株主優待` }],
+      images: [{ ...ogImageFor(`/stocks/${yutai.code}`), alt: `${yutai.name} 株主優待` }],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: `${yutai.name}(${yutai.code}) 株主優待`,
       description,
+      images: [ogImageFor(`/stocks/${yutai.code}`).url],
     },
   };
 }

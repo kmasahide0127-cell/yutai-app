@@ -412,7 +412,7 @@ export function ResultsClient({
                     <span className="text-xs text-muted-foreground">/12ヶ月</span>
                   </p>
                   {heldOnlyMonthCount > 0 && !isSummaryStuck && (
-                    <p className="text-[10px] text-muted-foreground/70">うち保有{heldOnlyMonthCount}ヶ月</p>
+                    <p className="text-[10px] text-muted-foreground">うち保有{heldOnlyMonthCount}ヶ月</p>
                   )}
                 </div>
               </div>
@@ -442,7 +442,7 @@ export function ResultsClient({
           )}
 
           {/* 月別カレンダー */}
-          <p className="mb-2 text-xs text-muted-foreground/70">
+          <p className="mb-2 text-xs text-muted-foreground">
             すでに持っている銘柄にチェックを入れると、提案から外して「保有済み」として扱います。✕を押すと興味なしとして除外し、他の候補に差し替えます
           </p>
           <div className="space-y-2">
@@ -459,7 +459,7 @@ export function ResultsClient({
               if (isEmpty) {
                 return (
                   <div key={month} className="rounded-2xl bg-muted/40 px-3 py-1.5 text-center">
-                    <p className="text-xs font-medium text-muted-foreground/50">{month}月</p>
+                    <p className="text-xs font-medium text-muted-foreground">{month}月</p>
                   </div>
                 );
               }
@@ -488,7 +488,7 @@ export function ResultsClient({
                                 >
                                   {y.name}
                                 </Link>
-                                <span className="text-xs text-muted-foreground/70">
+                                <span className="text-xs text-muted-foreground">
                                   ({y.code}・権利確定{formatRightsMonths(y.rightsMonths)})
                                 </span>
                               </div>
@@ -539,7 +539,7 @@ export function ResultsClient({
                               <button
                                 type="button"
                                 onClick={() => dismiss(entry.yutai.code)}
-                                className="shrink-0 rounded p-0.5 text-muted-foreground/60 hover:bg-muted hover:text-foreground transition-colors"
+                                className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                                 aria-label={`${entry.yutai.name}を興味なしにして他の候補に差し替える`}
                                 title="興味なし・他の候補に差し替える"
                               >
@@ -556,7 +556,7 @@ export function ResultsClient({
                       <div className="space-y-2">
                         {ghostEntries.map((entry, idx) => (
                           <div key={`g-${entry.yutai.id}-${idx}`} className="space-y-0.5">
-                            <p className="text-[10px] text-muted-foreground/70">
+                            <p className="text-[10px] text-muted-foreground">
                               💡 来年度の追加候補
                             </p>
                             <div className="flex items-start gap-2">
@@ -571,20 +571,20 @@ export function ResultsClient({
                                 <div className="flex flex-wrap items-baseline gap-x-1.5">
                                   <Link prefetch={false}
                                     href={`/stocks/${entry.yutai.code}`}
-                                    className="text-xs text-muted-foreground/60 hover:underline"
+                                    className="text-xs text-muted-foreground hover:underline"
                                   >
                                     {entry.yutai.name}
                                   </Link>
-                                  <span className="text-xs text-muted-foreground/50">
+                                  <span className="text-xs text-muted-foreground">
                                     ({entry.yutai.code}・権利確定{formatRightsMonths(entry.yutai.rightsMonths)})
                                   </span>
                                 </div>
-                                <p className="line-clamp-2 text-xs text-muted-foreground/50 sm:line-clamp-1">
+                                <p className="line-clamp-2 text-xs text-muted-foreground sm:line-clamp-1">
                                   {entry.yutai.description}
                                 </p>
                               </div>
                               <div className="mt-0.5 flex shrink-0 items-center gap-1">
-                                <span className="text-xs tabular-nums text-muted-foreground/60">
+                                <span className="text-xs tabular-nums text-muted-foreground">
                                   {formatYen(entry.yutai.approxInvestment)}
                                 </span>
                                 <button

@@ -1,3 +1,4 @@
+import { ogImageFor } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -51,8 +52,9 @@ export async function generateMetadata({
       description,
       url: `${siteConfig.url}/expense/${slug}`,
       type: "article",
+      images: [ogImageFor(`/expense/${slug}`)],
     },
-    twitter: { card: "summary", title: `${expense}に使える株主優待`, description },
+    twitter: { card: "summary_large_image", title: `${expense}に使える株主優待`, description, images: [ogImageFor(`/expense/${slug}`).url] },
   };
 }
 

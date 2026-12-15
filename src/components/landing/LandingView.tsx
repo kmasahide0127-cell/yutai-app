@@ -25,7 +25,7 @@ export function LandingView({ page, siblings, siblingsTitle }: { page: LandingPa
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AppHeader />
-      <main id="main" className="mx-auto max-w-2xl space-y-6 px-4 py-6">
+      <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-2xl font-bold">{page.h1}</h1>
         <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
           {page.sentences.map((s) => (
@@ -78,7 +78,7 @@ export function LandingView({ page, siblings, siblingsTitle }: { page: LandingPa
         <p className="border-t border-border pt-3 text-xs text-muted-foreground">
           掲載内容は情報提供を目的とした参考情報で、投資判断はご自身の責任でお願いします(<Link href="/terms" className="underline">利用規約</Link>)。
         </p>
-      </main>
+      </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemList) }} />
     </div>
   );

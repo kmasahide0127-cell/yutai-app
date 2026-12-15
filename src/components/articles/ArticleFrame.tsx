@@ -16,7 +16,9 @@ function formatDate(iso: string): string {
 /** 分析記事の共通枠。本文が十分にあるページなので AdSense を読み込む */
 export function ArticleFrame({ slug, children }: { slug: string; children: React.ReactNode }) {
   const a = getArticle(slug);
-  const others = ARTICLES.filter((x) => x.slug !== slug).slice(0, 5);
+  // 現在の記事の次から順に5本(末尾まで来たら先頭に戻る)。どの記事も他の記事から必ずリンクされる
+  const idx = ARTICLES.findIndex((x) => x.slug === slug);
+  const others = Array.from({ length: Math.min(5, ARTICLES.length - 1) }, (_, i) => ARTICLES[(idx + 1 + i) % ARTICLES.length]);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
