@@ -39,12 +39,17 @@ export default function PrivacyPage() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-base mb-2">4. アクセス解析</h2>
+            <h2 className="font-semibold text-base mb-2">4. アクセス解析(Cookieなし・個人を特定しない計測を含む)</h2>
             <p>本サービスでは、Google LLC が提供するアクセス解析ツール「Google Analytics 4」を利用しています。Google Analytics は Cookie を使用して、閲覧したページのURL(パス部分。検索・絞り込み条件などのクエリ部分は送信前に除去しています)・滞在時間・参照元・おおよその地域・利用端末やブラウザの種類などのアクセス情報を収集します。収集される情報には氏名・メールアドレスなど個人を特定する情報は含まれず、サイトの利用状況の把握と改善(アクセス解析)のためにのみ利用します。</p>
             <ul className="list-disc list-inside mt-2 ml-2 space-y-1">
               <li>Google によるデータの取り扱いについては、<a href="https://policies.google.com/technologies/partner-sites" className="text-primary underline" target="_blank" rel="noopener noreferrer">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a>および<a href="https://policies.google.com/privacy" className="text-primary underline" target="_blank" rel="noopener noreferrer">Google プライバシーポリシー</a>をご参照ください。</li>
               <li>ブラウザの設定で Cookie を無効にするか、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" className="text-primary underline" target="_blank" rel="noopener noreferrer">Google アナリティクス オプトアウト アドオン</a>を利用することで、Google Analytics による収集を無効にできます。</li>
             </ul>
+            <p className="mt-3">
+              あわせて、Cloudflare, Inc. が提供するアクセス解析「Cloudflare Web Analytics」を利用しています。
+              このツールは Cookie を使用せず、個人を特定する情報を収集しません。閲覧したページのURL・参照元・おおよその地域・利用端末やブラウザの種類などを集計して、サイトの利用状況の把握と改善にのみ利用します。
+              詳しくは<a href="https://www.cloudflare.com/web-analytics/" className="text-primary underline" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>の説明をご参照ください。
+            </p>
           </div>
 
           <div>

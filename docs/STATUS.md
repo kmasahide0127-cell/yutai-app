@@ -6,6 +6,7 @@
 - 本番は Cloudflare Pages(yutai-match.com)。main への取り込みで自動デプロイされる想定
 - PR #27 `feat/articles`: データ分析記事12本(/articles)・About の編集方針・導線・広告タグの整理(銘柄ページ含む)。**マージ待ち(マージはしない)**
 - 記事の数値は src/lib/article-stats.ts がビルド時に YUTAI_LIST から計算する。本文に数値を直書きしない
+- フェーズ5 計測準備: プライバシーポリシーに Cloudflare Web Analytics(Cookieなし)の記述を追加するPRのみ。有効化は利用者がダッシュボードで行ってからマージ。診断の離脱は計測しない
 
 ## 次の一手
 1. PR #27 の CI を確認してマージ
