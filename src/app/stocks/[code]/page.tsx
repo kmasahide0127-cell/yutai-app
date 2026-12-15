@@ -22,6 +22,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import AffiliateBanner from "@/components/AffiliateBanner";
 import { serializeJsonLd } from "@/lib/utils";
+import { nextRightsLastTradingDay } from "@/lib/stock-guide";
+import { CHANGELOG } from "@/lib/changelog-data";
 import { buildStockCommentary } from "@/lib/stock-commentary";
 import {
   buildReceiptFlow,
@@ -121,6 +123,9 @@ export default async function StockDetailPage({
 
   const abolishedNotice = getAbolishedNotice(yutai);
   const firstReceipt = estimateFirstReceipt(yutai);
+  const nextCum = nextRightsLastTradingDay(yutai);
+  const stockChangelog = CHANGELOG.filter((c) => c.code === yutai.code).sort((a, b) => b.date.localeCompare(a.date));
+  const reportHref = `mailto:yutaiinfoshare@gmail.com?subject=${encodeURIComponent(`【誤りの報告】${yutai.name}(${yutai.code})`)}&body=${encodeURIComponent(`銘柄コード: ${yutai.code}\n銘柄名: ${yutai.name}\n誤りと思われる箇所:\n根拠(公式ページのURLなど):\n`)}`;
   const matchingExpenseCategories = getMatchingExpenseCategoriesForYutai(yutai);
   const relatedYutai = getRelatedYutai(yutai, YUTAI_LIST);
   const calendarPosition = abolished ? null : describeCalendarPosition(yutai, YUTAI_LIST);
@@ -179,13 +184,6 @@ export default async function StockDetailPage({
       <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 py-8">
 
         {/* パンくず */}
-        <nav className="text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">トップ</Link>
-          <span className="mx-2">›</span>
-          <Link href="/stocks" className="hover:underline">銘柄一覧</Link>
-          <span className="mx-2">›</span>
-          <span>{yutai.name}</span>
-        </nav>
 
         {/* 銘柄ヘッダー */}
         <header className="space-y-2">
@@ -286,6 +284,10 @@ export default async function StockDetailPage({
                 {yutai.holdingRequirement ? ` / ${yutai.holdingRequirement}の継続保有が条件` : ""}
               </p>
               {/* 必要投資額・利回りの株価基準日。記録がない場合は日付を作らず「未記録」と出す */}
+              <p>
+                初回受取見込み: {firstReceipt ? firstReceipt.label : "算出していません(条件の確認が必要です)"}
+                {nextCum && ` / 次回の権利付最終日(掲載時点): ${nextCum.cumText}(基準日 ${nextCum.recordLabel})`}
+              </p>
               <p>
                 株価基準日: {formatPriceBasisDate(yutai)}(必要投資額 = 株価 × {yutai.minShares}株)
                 {" "}
@@ -611,6 +613,21 @@ export default async function StockDetailPage({
           </ul>
         </section>
 
+        {/* この銘柄の変更履歴 */}
+        {stockChangelog.length > 0 && (
+          <section className="space-y-2" aria-labelledby="stock-changelog-heading">
+            <h2 id="stock-changelog-heading" className="text-base font-bold">この銘柄の変更履歴</h2>
+            <ul className="space-y-1.5 text-sm">
+              {stockChangelog.map((c) => (
+                <li key={`${c.date}-${c.kind}`} className="text-muted-foreground">
+                  <span className="tabular-nums">{c.date}</span> <span className="font-medium text-foreground">{c.kind}</span> — {c.detail}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs"><Link href="/changelog" className="text-primary underline">すべての更新履歴</Link></p>
+          </section>
+        )}
+
         {/* 掲載データ情報 */}
         <section className="pt-4 border-t border-border text-xs text-muted-foreground space-y-1" aria-label="掲載データ情報">
           <p>
@@ -632,7 +649,7 @@ export default async function StockDetailPage({
             {/* 企業IRで確認済みの銘柄はそのページへ。それ以外は検索リンクで代替する */}
             <a
               href={
-                isVerifiedYutai(yutai) && yutai.sourceUrl
+                yutai.sourceUrl
                   ? yutai.sourceUrl
                   : `https://www.google.com/search?q=${encodeURIComponent(yutai.name + " 株主優待 IR")}`
               }
@@ -640,9 +657,13 @@ export default async function StockDetailPage({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {isVerifiedYutai(yutai) && yutai.sourceUrl ? "企業IRページ" : "企業IRページ等(検索)"}
+              {yutai.sourceUrl ? (isVerifiedYutai(yutai) ? "企業IRページ(確認元)" : "確認元ページ") : "企業IRページ等(検索)"}
             </a>
             で必ずご確認ください。
+          </p>
+          <p>
+            <a href={reportHref} className="underline">この情報の誤りを報告する</a>
+            (銘柄コードが入ったメールが開きます)
           </p>
           <p>
             ※ 本ページは参考情報であり、投資勧誘ではありません。優待内容は変更・廃止される場合があります。

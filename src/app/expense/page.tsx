@@ -36,11 +36,6 @@ export default function ExpenseIndexPage() {
     <div className="min-h-screen bg-background text-foreground">
       <AppHeader />
       <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 py-8">
-        <nav className="text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">トップ</Link>
-          <span className="mx-2">›</span>
-          <span>出費カテゴリ</span>
-        </nav>
         <header className="space-y-1">
           <h1 className="text-2xl font-bold">出費カテゴリから探す</h1>
           <p className="text-sm text-muted-foreground">

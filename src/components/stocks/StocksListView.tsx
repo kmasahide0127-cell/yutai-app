@@ -16,6 +16,18 @@ import {
   type StockListFilter,
 } from "@/lib/matching";
 import { isAbolished } from "@/lib/product-search";
+import { BENEFIT_KINDS } from "@/lib/article-stats";
+import {
+  applyExtra,
+  BUDGET_BANDS,
+  DEFAULT_EXTRA,
+  hasHoldingCondition,
+  parseExtra,
+  SHARE_BANDS,
+  SORT_OPTIONS,
+  sortYutai,
+  type ExtraFilters,
+} from "@/lib/stock-list-filters";
 import { ProductSearchForm } from "@/components/search/ProductSearchForm";
 import { StockResultCard } from "@/components/search/StockResultCard";
 import { cn } from "@/lib/utils";
@@ -30,7 +42,7 @@ const YIELD_BASIS_THRESHOLD = 10;
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-type ListFilters = {
+type ListFilters = ExtraFilters & {
   expense: ExpenseCategory | null;
   month: number | null;
   genre: StockListFilter | null;
@@ -42,7 +54,7 @@ function applyFilters(list: Yutai[], f: ListFilters): Yutai[] {
       (!f.expense || yutaiMatchesExpense(y, f.expense)) &&
       (!f.month || y.rightsMonths.includes(f.month))
   );
-  return filterYutaiByStockListFilter(byExpenseAndMonth, f.genre);
+  return applyExtra(filterYutaiByStockListFilter(byExpenseAndMonth, f.genre), f);
 }
 
 /** 現在の絞り込みに1項目だけ差し替えた URL を作る(null でその項目を解除) */
@@ -52,19 +64,49 @@ function buildHref(f: ListFilters, patch: Partial<ListFilters>): string {
   if (next.expense) params.set("expense", EXPENSE_CATEGORY_SLUGS[next.expense]);
   if (next.month) params.set("month", String(next.month));
   if (next.genre) params.set("category", next.genre);
+  if (next.budget) params.set("budget", next.budget);
+  if (next.shares) params.set("shares", next.shares);
+  if (next.kind) params.set("kind", next.kind);
+  if (next.hold) params.set("hold", next.hold);
+  if (next.sort !== DEFAULT_EXTRA.sort) params.set("sort", next.sort);
   const q = params.toString();
   return q ? `/stocks?${q}` : "/stocks";
 }
 
-export type StocksQuery = { category: string | null; expense: string | null; month: string | null };
+const DEFAULT_FILTERS: ListFilters = { expense: null, month: null, genre: null, ...DEFAULT_EXTRA };
+
+function ChipGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-muted-foreground">{title}</p>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
+    </div>
+  );
+}
+
+export type StocksQuery = {
+  category: string | null;
+  expense: string | null;
+  month: string | null;
+  budget?: string | null;
+  shares?: string | null;
+  kind?: string | null;
+  hold?: string | null;
+  sort?: string | null;
+};
 
 /** URL クエリ(未検証の文字列)から絞り込み条件を作る。不正な値はその項目を無視する */
-function parseFilters({ category, expense, month }: StocksQuery): ListFilters {
+function parseFilters(q: StocksQuery): ListFilters {
+  const { category, expense, month } = q;
   const monthNum = month !== null ? Number(month) : NaN;
   return {
     expense: expense !== null ? getExpenseCategoryBySlug(expense) ?? null : null,
     month: Number.isInteger(monthNum) && monthNum >= 1 && monthNum <= 12 ? monthNum : null,
     genre: category,
+    ...parseExtra(
+      { budget: q.budget ?? null, shares: q.shares ?? null, kind: q.kind ?? null, hold: q.hold ?? null, sort: q.sort ?? null },
+      BENEFIT_KINDS.map((k) => k.key)
+    ),
   };
 }
 
@@ -77,6 +119,11 @@ export function StocksListFromQuery() {
         category: searchParams.get("category"),
         expense: searchParams.get("expense"),
         month: searchParams.get("month"),
+        budget: searchParams.get("budget"),
+        shares: searchParams.get("shares"),
+        kind: searchParams.get("kind"),
+        hold: searchParams.get("hold"),
+        sort: searchParams.get("sort"),
       }}
     />
   );
@@ -88,7 +135,8 @@ export function StocksListFromQuery() {
  */
 export function StocksListView({ query }: { query: StocksQuery }) {
   const filters = parseFilters(query);
-  const isFiltered = Boolean(filters.expense || filters.month || filters.genre);
+  const activeCount = [filters.expense, filters.month, filters.genre, filters.budget, filters.shares, filters.kind, filters.hold].filter(Boolean).length;
+  const isFiltered = activeCount > 0;
 
   const validYutai = YUTAI_LIST.filter(isAnnualizedYutai).sort(
     (a, b) => b.annualValue - a.annualValue
@@ -110,11 +158,11 @@ export function StocksListView({ query }: { query: StocksQuery }) {
     applyFilters(validYutai, { ...filters, ...patch }).length;
   const categoryCounts = countYutaiByCategory(validYutai);
 
-  const displayedYutai = applyFilters(validYutai, filters);
+  const displayedYutai = sortYutai(applyFilters(validYutai, filters), filters.sort);
 
   const chipClass = (isActive: boolean) =>
     cn(
-      "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+      "inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
       isActive
         ? "border-primary bg-primary/10 text-primary"
         : "border-border text-muted-foreground hover:bg-muted/50"
@@ -122,17 +170,12 @@ export function StocksListView({ query }: { query: StocksQuery }) {
 
   return (
       <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 py-8">
-        <nav className="text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">トップ</Link>
-          <span className="mx-2">›</span>
-          <span>銘柄一覧</span>
-        </nav>
         <header className="space-y-1">
           <h1 className="text-2xl font-bold">株主優待 全銘柄一覧</h1>
           <p className="text-sm text-muted-foreground">
             {isFiltered
               ? `${displayedYutai.length}銘柄(絞り込み中・全${validYutai.length}銘柄中)`
-              : `${validYutai.length}銘柄(年間優待価値の高い順)`}
+              : `${validYutai.length}銘柄(${SORT_OPTIONS.find((o) => o.key === filters.sort)!.label}順)`}
           </p>
           {/* トップの件数と食い違って見えないよう、収録件数の内訳を明示する */}
           <p className="text-xs text-muted-foreground">
@@ -166,57 +209,104 @@ export function StocksListView({ query }: { query: StocksQuery }) {
           💡 各銘柄をタップすると詳細ページが開きます。あなたに合う優待は<Link href="/onboarding" className="underline font-medium">診断</Link>で見つかります。
         </p>
 
-        {/* ── 絞り込み: 出費カテゴリ → 権利確定月 → 業種ジャンルの順(生活起点を先に置く) ── */}
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">出費カテゴリで絞り込む</p>
-            <div className="flex flex-wrap gap-1.5">
-              <Link prefetch={false} href={buildHref(filters, { expense: null })} className={chipClass(filters.expense === null)}>
-                すべて({countWith({ expense: null })})
+        {/* ── 件数・リセット・並べ替え(常時表示) ── */}
+        <div className="space-y-2" role="region" aria-label="並べ替えと絞り込み">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium tabular-nums" aria-live="polite">
+              該当 {displayedYutai.length}銘柄
+            </p>
+            {isFiltered && (
+              <Link prefetch={false} href={buildHref(DEFAULT_FILTERS, { sort: filters.sort })} className="text-xs text-primary underline">
+                絞り込みをリセット
               </Link>
-              {EXPENSE_CATEGORIES.map((e) => (
-                <Link prefetch={false} key={e} href={buildHref(filters, { expense: e })} className={chipClass(filters.expense === e)}>
-                  {e}({countWith({ expense: e })})
-                </Link>
-              ))}
-            </div>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-muted-foreground">並べ替え:</span>
+            {SORT_OPTIONS.map((o) => (
+              <Link prefetch={false} key={o.key} href={buildHref(filters, { sort: o.key })} className={chipClass(filters.sort === o.key)} aria-current={filters.sort === o.key ? "true" : undefined}>
+                {o.label}
+              </Link>
+            ))}
           </div>
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">権利確定月で絞り込む</p>
-            <div className="flex flex-wrap gap-1.5">
-              <Link prefetch={false} href={buildHref(filters, { month: null })} className={chipClass(filters.month === null)}>
-                すべて
-              </Link>
-              {MONTHS.map((m) => (
-                <Link prefetch={false} key={m} href={buildHref(filters, { month: m })} className={chipClass(filters.month === m)}>
-                  {m}月({countWith({ month: m })})
+          <details className="rounded-lg border border-border bg-card p-3" open={isFiltered}>
+            <summary className="cursor-pointer text-sm font-medium">
+              絞り込み{activeCount > 0 ? `(${activeCount}件適用中)` : ""}
+            </summary>
+            <div className="mt-3 space-y-4">
+              <ChipGroup title="出費カテゴリ">
+                <Link prefetch={false} href={buildHref(filters, { expense: null })} className={chipClass(filters.expense === null)}>
+                  すべて({countWith({ expense: null })})
                 </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* 「お酒だけ」「クオカードだけ」等、業種ジャンルを絞って探したい人向け */}
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">業種ジャンルで絞り込む</p>
-            <div className="flex flex-wrap gap-1.5">
-              <Link prefetch={false} href={buildHref(filters, { genre: null })} className={chipClass(filters.genre === null)}>
-                すべて
-              </Link>
-              <Link
-                prefetch={false}
-                href={buildHref(filters, { genre: GIFT_CARD_FILTER_KEY })}
-                className={chipClass(filters.genre === GIFT_CARD_FILTER_KEY)}
-              >
-                🎫 クオカード等の金券({countWith({ genre: GIFT_CARD_FILTER_KEY })})
-              </Link>
-              {categoryCounts.map(({ category: c }) => (
-                <Link prefetch={false} key={c} href={buildHref(filters, { genre: c })} className={chipClass(filters.genre === c)}>
-                  {c}({countWith({ genre: c })})
+                {EXPENSE_CATEGORIES.map((e) => (
+                  <Link prefetch={false} key={e} href={buildHref(filters, { expense: e })} className={chipClass(filters.expense === e)}>
+                    {e}({countWith({ expense: e })})
+                  </Link>
+                ))}
+              </ChipGroup>
+              <ChipGroup title="権利確定月">
+                <Link prefetch={false} href={buildHref(filters, { month: null })} className={chipClass(filters.month === null)}>
+                  すべて
                 </Link>
-              ))}
+                {MONTHS.map((m) => (
+                  <Link prefetch={false} key={m} href={buildHref(filters, { month: m })} className={chipClass(filters.month === m)}>
+                    {m}月({countWith({ month: m })})
+                  </Link>
+                ))}
+              </ChipGroup>
+              <ChipGroup title="予算帯(必要投資額)">
+                <Link prefetch={false} href={buildHref(filters, { budget: null })} className={chipClass(filters.budget === null)}>すべて</Link>
+                {BUDGET_BANDS.map((b) => (
+                  <Link prefetch={false} key={b.key} href={buildHref(filters, { budget: b.key })} className={chipClass(filters.budget === b.key)}>
+                    {b.label}({countWith({ budget: b.key })})
+                  </Link>
+                ))}
+              </ChipGroup>
+              <ChipGroup title="必要株数">
+                <Link prefetch={false} href={buildHref(filters, { shares: null })} className={chipClass(filters.shares === null)}>すべて</Link>
+                {SHARE_BANDS.map((b) => (
+                  <Link prefetch={false} key={b.key} href={buildHref(filters, { shares: b.key })} className={chipClass(filters.shares === b.key)}>
+                    {b.label}({countWith({ shares: b.key })})
+                  </Link>
+                ))}
+              </ChipGroup>
+              <ChipGroup title="優待の種類">
+                <Link prefetch={false} href={buildHref(filters, { kind: null })} className={chipClass(filters.kind === null)}>すべて</Link>
+                {BENEFIT_KINDS.map((k) => (
+                  <Link prefetch={false} key={k.key} href={buildHref(filters, { kind: k.key })} className={chipClass(filters.kind === k.key)}>
+                    {k.label}({countWith({ kind: k.key })})
+                  </Link>
+                ))}
+              </ChipGroup>
+              <ChipGroup title="継続保有条件">
+                <Link prefetch={false} href={buildHref(filters, { hold: null })} className={chipClass(filters.hold === null)}>すべて</Link>
+                <Link prefetch={false} href={buildHref(filters, { hold: "without" })} className={chipClass(filters.hold === "without")}>
+                  なし({countWith({ hold: "without" })})
+                </Link>
+                <Link prefetch={false} href={buildHref(filters, { hold: "with" })} className={chipClass(filters.hold === "with")}>
+                  あり({countWith({ hold: "with" })})
+                </Link>
+              </ChipGroup>
+              {/* 業種36個は長いので折りたたむ */}
+              <details>
+                <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+                  業種ジャンル{filters.genre ? `(${filters.genre === GIFT_CARD_FILTER_KEY ? "金券" : filters.genre}を適用中)` : ""}
+                </summary>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <Link prefetch={false} href={buildHref(filters, { genre: null })} className={chipClass(filters.genre === null)}>すべて</Link>
+                  <Link prefetch={false} href={buildHref(filters, { genre: GIFT_CARD_FILTER_KEY })} className={chipClass(filters.genre === GIFT_CARD_FILTER_KEY)}>
+                    🎫 クオカード等の金券({countWith({ genre: GIFT_CARD_FILTER_KEY })})
+                  </Link>
+                  {categoryCounts.map(({ category: c }) => (
+                    <Link prefetch={false} key={c} href={buildHref(filters, { genre: c })} className={chipClass(filters.genre === c)}>
+                      {c}({countWith({ genre: c })})
+                    </Link>
+                  ))}
+                </div>
+              </details>
             </div>
-          </div>
+          </details>
         </div>
 
         <div className="space-y-2">
@@ -226,7 +316,7 @@ export function StocksListView({ query }: { query: StocksQuery }) {
             </p>
           )}
           {displayedYutai.map((yutai) => (
-            <Link key={yutai.id} prefetch={false} href={`/stocks/${yutai.code}`} className="block rounded-lg border border-border bg-card p-3 hover:bg-muted/50 transition-colors">
+            <Link key={yutai.id} prefetch={false} href={`/stocks/${yutai.code}`} className="block rounded-lg border border-border bg-card p-3 hover:bg-muted/50 transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_76px]">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -235,6 +325,10 @@ export function StocksListView({ query }: { query: StocksQuery }) {
                   </div>
                   <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
                     年間 {formatYen(yutai.annualValue)} / 利回り {formatYieldPercent(yutai)} / {yutai.rightsMonths.map((m) => `${m}月`).join("・")}確定
+                  </p>
+                  <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
+                    必要投資額 {formatYen(yutai.approxInvestment)} / {yutai.minShares.toLocaleString()}株〜 /{" "}
+                    {hasHoldingCondition(yutai) ? `継続保有条件あり${yutai.holdingRequirement ? `(${yutai.holdingRequirement})` : ""}` : "継続保有条件なし"}
                   </p>
                   {yutai.yieldPercent > YIELD_BASIS_THRESHOLD && (
                     <p className="text-xs text-muted-foreground tabular-nums mt-0.5">

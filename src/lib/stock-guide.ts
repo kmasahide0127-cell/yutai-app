@@ -204,9 +204,29 @@ function recordDateLabel(yutai: Yutai, ym: YearMonth): { label: string; cum: Dat
 }
 
 /**
+ * 次回の基準日と権利付最終日(今日以降で最も近いもの)。基準日は権利確定月の月末(個別の日付が
+ * 優待内容に書かれている銘柄はその日)。廃止・優待なし・権利確定月が未定の銘柄は null。
+ */
+export function nextRightsLastTradingDay(
+  yutai: Yutai,
+  today: Date = new Date()
+): { recordLabel: string; cum: Date; cumText: string } | null {
+  if (!hasActiveYutai(yutai) || yutai.rightsMonths.length === 0) return null;
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let best: { recordLabel: string; cum: Date } | null = null;
+  for (const year of [today.getFullYear(), today.getFullYear() + 1]) {
+    for (const month of yutai.rightsMonths) {
+      const { label, cum } = recordDateLabel(yutai, { year, month });
+      if (cum >= startOfToday && (!best || cum < best.cum)) best = { recordLabel: label, cum };
+    }
+  }
+  return best ? { ...best, cumText: dateText(best.cum) } : null;
+}
+
+/**
  * 今日から最初の優待を受け取るまでの流れを、その銘柄の条件(権利確定月・名簿記録月・必要記録回数・
  * 発送までの月数)から日付つきで組み立てる。日付の算出は estimateFirstReceipt と同じ規則
- * (権利付最終日 = 月末営業日の2営業日前、祝日は考慮しない)。
+ * (権利付最終日 = 基準日以前の最終営業日の2営業日前、東証の休業日を考慮)。
  */
 export function buildReceiptFlow(yutai: Yutai, today: Date = new Date()): ReceiptStep[] {
   if (!hasActiveYutai(yutai)) return [];
