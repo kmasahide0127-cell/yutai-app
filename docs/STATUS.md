@@ -12,6 +12,7 @@
 - フェーズ3 着地ページ: /months(12)・/budget(5)・/types(6)・/calendar(6)・/brands(10)=39ページ、/feed.xml、sitemap追加。カレンダーはビルド時点から6か月(週次ビルドで更新)
 - フェーズ4 技術面: OGP画像をビルド前にSatoriで生成(public/og/、gitignore。337枚・約22秒)、meta keywords削除、SearchAction、a11y(スキップリンク・aria-current・フォーカス)、yutai-data の型/関数分離、sitemap lastmod=データ更新日
 - PR: #28(P0) #29(P1) #30(P2) #31(P3) #32(P4) #33(P5)。P1〜P4 は前のPRの上に積んだ段階PR(順にマージ)。P5 は有効化後にマージ
+- フェーズ6 再訪の理由: /my(保有中・候補・60日以内の権利付最終日・JSONバックアップ)、銘柄ページに保存ボタン、診断結果の保有をlocalStorageに保持、トップに次の権利付最終日・最近の変更、404改善、ヘッダーをlg以上で横並び
 
 ## 次の一手
 1. PR #27 の CI を確認してマージ

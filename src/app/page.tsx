@@ -8,7 +8,8 @@ import { ogImageFor } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
 import { LandingLinks } from "@/components/landing/LandingLinks";
-import { calendarMonths } from "@/lib/landing-data";
+import { buildCalendarPages, calendarMonths } from "@/lib/landing-data";
+import { CHANGELOG } from "@/lib/changelog-data";
 import { ARTICLES } from "@/lib/articles";
 import { MODEL_CASES, runModelCase } from "@/lib/model-cases";
 
@@ -105,6 +106,10 @@ export default function Home() {
   const monthCounts = buildMonthCounts();
   const maxCount = Math.max(...monthCounts);
   const sample = buildSampleResult();
+  // 今月・来月の権利付最終日(カレンダー着地ページの先頭2か月)
+  const upcoming = buildCalendarPages().slice(0, 2);
+  // 銘柄に紐づく最近の制度変更(新設・変更・廃止。データ修正は除く。新しい順に4件)
+  const recentChanges = CHANGELOG.filter((c) => c.code !== "" && ["新設", "変更", "廃止", "上場廃止"].includes(c.kind)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -165,6 +170,37 @@ export default function Home() {
             <li>権利確定月が分散する組み合わせの候補を確認する</li>
           </ol>
           <Link href="/onboarding" className={buttonVariants({ size: "sm" })}>診断を始める(無料)</Link>
+        </section>
+
+        {/* ── 2.5 近い権利付最終日・最近の変更(再訪の目安になる時事情報。ビルド時点の計算) ── */}
+        <section aria-labelledby="upcoming-heading" className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-2">
+            <h2 id="upcoming-heading" className="text-base font-bold">次の権利付最終日</h2>
+            {upcoming.map((c) => (
+              <p key={c.slug} className="text-sm">
+                <Link href={c.path} className="text-primary underline">{c.navLabel}</Link>
+                <span className="text-muted-foreground">: {c.sentences[0].replace(/^.*権利付最終日は、/, "").replace(/です.*$/, "")}・{c.stocks.length}銘柄</span>
+              </p>
+            ))}
+            <p className="text-xs text-muted-foreground">掲載時点の計算です。売買を急ぐ必要はありません。</p>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4 space-y-2">
+            <h2 className="text-base font-bold">最近反映した優待の新設・変更・廃止</h2>
+            <ul className="space-y-1.5 text-sm">
+              {recentChanges.map((c) => (
+                <li key={`${c.date}-${c.code}-${c.kind}`}>
+                  <span className="text-xs text-muted-foreground tabular-nums">{c.date}</span>{" "}
+                  {c.hasPage && c.code ? (
+                    <Link href={`/stocks/${c.code}`} className="underline-offset-2 hover:underline">{c.name}</Link>
+                  ) : (
+                    c.name
+                  )}
+                  <span className="text-muted-foreground">({c.kind})</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-muted-foreground">日付は当サイトのデータに反映した日です。<Link href="/changelog" className="text-primary underline">更新履歴をすべて見る</Link></p>
+          </div>
         </section>
 
         {/* ── 3. 月別の銘柄数(棒グラフ) ── */}

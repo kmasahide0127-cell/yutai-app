@@ -908,8 +908,17 @@ export default function OnboardingPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <p className="text-muted-foreground">読み込み中...</p>
+        // 静的HTMLにも診断の説明を出す(JS読み込み前の表示と検索エンジン向け)
+        <div className="mx-auto min-h-screen max-w-2xl space-y-3 px-4 py-8">
+          <h1 className="text-xl font-bold">生活から株主優待を診断</h1>
+          <p className="text-sm text-muted-foreground">
+            毎月の出費カテゴリ・世帯人数・今年度の予算の目安を選ぶと、権利確定月が分散する株主優待の組み合わせの候補を表示します。
+            入力は4ステップ以内で、個人情報の入力は不要です。入力内容はブラウザ内にだけ保存されます。
+          </p>
+          <p className="text-sm text-muted-foreground">読み込み中…</p>
+          <p className="text-sm">
+            <Link href="/stocks" className="text-primary underline">診断せず、銘柄一覧から条件で探す</Link>
+          </p>
         </div>
       }
     >
