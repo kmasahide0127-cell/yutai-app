@@ -1,3 +1,4 @@
+import { EXPENSE_SLUGS } from "@/lib/expense-slugs";
 import { hasActiveYutai, type Yutai, type PreferenceTag } from "./yutai-data";
 export type { PreferenceTag };
 import type { MatchResult, UserLifestyle } from "@/types/matching";
@@ -815,22 +816,7 @@ export function buildBudgetPackage(
 
 // ── 出費カテゴリ ↔ URLスラッグ ────────────────────────────────────
 
-export const EXPENSE_CATEGORY_SLUGS: Record<ExpenseCategory, string> = {
-  "外食・カフェ": "eating-out",
-  "自炊・食材": "groceries",
-  "コンビニ・お菓子": "convenience",
-  "日用品・ドラッグストア": "daily-goods",
-  "衣服・ファッション": "fashion",
-  "美容・スキンケア": "beauty",
-  "通信費": "telecom",
-  "車関連費(ガソリン・駐車場・整備)": "car",
-  "交通・旅行": "travel",
-  "エンタメ(映画・テーマパーク)": "entertainment",
-  "健康・スポーツ": "health",
-  "子育て・教育": "family",
-  "趣味・ガジェット": "hobby",
-  "ネットショッピング": "online-shopping",
-};
+export const EXPENSE_CATEGORY_SLUGS: Record<ExpenseCategory, string> = EXPENSE_SLUGS;
 
 export function getExpenseCategoryBySlug(slug: string): ExpenseCategory | undefined {
   const entry = Object.entries(EXPENSE_CATEGORY_SLUGS).find(([, s]) => s === slug);
