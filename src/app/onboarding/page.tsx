@@ -23,7 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { YUTAI_LIST, isAnnualizedYutai } from "@/lib/yutai-data";
+import type { Yutai } from "@/lib/yutai-types";
 import { yutaiMatchesExpense } from "@/lib/matching";
 
 // 予算の選択ボタン(万円)
@@ -328,12 +328,24 @@ function OnboardingContent() {
 
   // 現在の該当銘柄数 = 年換算できる優待のうち、選択中の出費カテゴリのいずれかに対応し、予算内のもの
   // (出費カテゴリ未選択なら全銘柄)
-  const matchedCount = YUTAI_LIST.filter(
-    (y) =>
-      isAnnualizedYutai(y) &&
-      (expenseCategories.length === 0 || expenseCategories.some((e) => yutaiMatchesExpense(y, e as ExpenseCategory))) &&
-      (!maxInvestment || y.approxInvestment <= maxInvestment)
-  ).length;
+  // 銘柄データ(約200KB)は初期表示に不要なので、表示後に動的に読み込む
+  const [annualizedList, setAnnualizedList] = useState<Yutai[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    import("@/lib/yutai-data").then((m) => {
+      if (!cancelled) setAnnualizedList(m.YUTAI_LIST.filter(m.isAnnualizedYutai));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const matchedCount = annualizedList
+    ? annualizedList.filter(
+        (y) =>
+          (expenseCategories.length === 0 || expenseCategories.some((e) => yutaiMatchesExpense(y, e as ExpenseCategory))) &&
+          (!maxInvestment || y.approxInvestment <= maxInvestment)
+      ).length
+    : null;
 
   const resultsHref =
     currentStep === 4
@@ -365,7 +377,7 @@ function OnboardingContent() {
 
           {/* 現在の該当銘柄数(各ステップ共通) */}
           <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground tabular-nums" aria-live="polite">
-            現在の該当銘柄: {matchedCount}銘柄
+            現在の該当銘柄: {matchedCount === null ? "…" : `${matchedCount}銘柄`}
             {currentStep >= 1 && `(選択中の出費カテゴリ${expenseCategories.length}件`}
             {currentStep >= 1 && maxInvestment ? ` / 予算${(maxInvestment / 10000).toLocaleString()}万円以内` : ""}
             {currentStep >= 1 && ")"}
@@ -640,7 +652,7 @@ function OnboardingContent() {
                   />
                   <span className="shrink-0 text-sm font-medium text-muted-foreground">万円</span>
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground/70">数字のみ入力できます(全角は自動で半角に変換)</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">数字のみ入力できます(全角は自動で半角に変換)</p>
                 {isInvestmentValid && (
                   <p className="mt-1.5 text-xs text-muted-foreground">
                     = {formatInvestmentLabel(parsedManYen * 10000)}
@@ -693,7 +705,7 @@ function OnboardingContent() {
                   />
                   <span className="shrink-0 text-sm text-muted-foreground">万円(総額)</span>
                 </div>
-                <p className="text-[11px] text-muted-foreground/70">半角数字のみ入力できます</p>
+                <p className="text-[11px] text-muted-foreground">半角数字のみ入力できます</p>
 
                 {isTotalBudgetValid && (
                   <div className="flex gap-2">

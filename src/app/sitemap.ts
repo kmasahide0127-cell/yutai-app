@@ -8,7 +8,8 @@ import { ARTICLES } from "@/lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
-  const now = new Date();
+  // lastmod はビルド日時ではなく、掲載データの更新日にする(データが変わっていないのに更新扱いにしない)
+  const now = new Date(DATA_LAST_UPDATED);
 
   // /onboarding は入力画面で、サーバーが返すHTMLは「読み込み中...」のみ(状態の復元後に描画する)。
   // 本文のないページを sitemap に載せないため除外する(ページ自体は全ページのヘッダーから辿れる)。
@@ -40,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((y) => hasActiveYutai(y) && !isAbolishedYutai(y))
     .map((yutai) => ({
       url: `${baseUrl}/stocks/${yutai.code}`,
-      lastModified: yutai.lastVerified ? new Date(yutai.lastVerified) : now,
+      lastModified: new Date(yutai.priceUpdatedAt ?? yutai.lastVerified ?? DATA_LAST_UPDATED),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     }));

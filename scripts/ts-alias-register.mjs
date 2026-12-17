@@ -25,7 +25,7 @@ registerHooks({
     let target = null;
     if (specifier.startsWith("@/")) {
       target = withExtension(path.join(SRC, specifier.slice(2)));
-    } else if ((specifier.startsWith("./") || specifier.startsWith("../")) && context.parentURL?.startsWith("file:")) {
+    } else if ((specifier.startsWith("./") || specifier.startsWith("../")) && context.parentURL?.startsWith("file:") && !context.parentURL.includes("/node_modules/")) {
       const base = path.dirname(fileURLToPath(context.parentURL));
       target = withExtension(path.resolve(base, specifier));
     }

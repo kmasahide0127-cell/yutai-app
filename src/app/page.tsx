@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, isAnnualizedYutai } from "@/lib/yutai-data";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
+import { ogImageFor } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
 import { LandingLinks } from "@/components/landing/LandingLinks";
@@ -17,6 +18,16 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteConfig.url,
   },
+  openGraph: {
+    type: "website",
+    locale: "ja_JP",
+    siteName: siteConfig.name,
+    title: "優待マッチ - 生活逆引き型 株主優待マッチング",
+    description: "毎月の外食・通信費・交通費などの出費から、実生活で使える株主優待銘柄を提案。個人開発の情報提供サービスです。",
+    url: siteConfig.url,
+    images: [ogImageFor("/")],
+  },
+  twitter: { card: "summary_large_image", images: [ogImageFor("/").url] },
 };
 
 function formatDate(dateStr: string): string {
@@ -257,7 +268,8 @@ function MonthBars({ counts, max }: { counts: number[]; max: number }) {
         const x = gap + i * (barW + gap);
         const y = H - bottom - h;
         return (
-          <a key={i} href={`/months/${i + 1}`} aria-label={`${i + 1}月に権利確定する銘柄(${c}銘柄)の一覧`}>
+          <a key={i} href={`/months/${i + 1}`}>
+            <title>{`${i + 1}月に権利確定する銘柄(${c}銘柄)の一覧`}</title>
             <rect x={x - gap / 2} y={0} width={barW + gap} height={H} fill="transparent" />
             <rect x={x} y={y} width={barW} height={h} rx={3} className="fill-primary" />
             <text x={x + barW / 2} y={y - 5} textAnchor="middle" className="fill-foreground" fontSize="12">{c}</text>

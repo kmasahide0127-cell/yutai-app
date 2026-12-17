@@ -1,5 +1,18 @@
 import type { Metadata } from "next";
+import { existsSync } from "node:fs";
+import nodePath from "node:path";
 import { siteConfig } from "@/config/site";
+import { ogKeyFromPath } from "@/lib/og-key";
+
+/**
+ * OGP画像のURL。ビルド前に scripts/generate-og.mts が public/og/<キー>.png を作る。
+ * そのページの画像が無ければ default.png にフォールバックする(一部の銘柄だけ生成した場合など)。
+ */
+export function ogImageFor(pagePath: string): { url: string; width: number; height: number; alt: string } {
+  const key = ogKeyFromPath(pagePath);
+  const file = existsSync(nodePath.join(process.cwd(), "public", "og", `${key}.png`)) ? key : "default";
+  return { url: `${siteConfig.url}/og/${file}.png`, width: 1200, height: 630, alt: siteConfig.name };
+}
 
 /**
  * 静的ページ用の metadata を組み立てる。
@@ -35,7 +48,8 @@ export function buildPageMetadata({
       title: fullTitle,
       description,
       url,
+      images: [ogImageFor(path)],
     },
-    twitter: { card: "summary", title: fullTitle, description },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [ogImageFor(path).url] },
   };
 }

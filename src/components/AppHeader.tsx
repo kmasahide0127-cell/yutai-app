@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { NavLink } from "@/components/NavLink";
 
 // ヘッダーに常設する導線。「やり直す」(診断条件のリセット)は入力内容を消す操作なので
 // ヘッダーには置かず、/results ページ内にだけ置く。
@@ -24,20 +25,20 @@ export function AppHeader() {
     <>
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-sm safe-top">
       <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3 safe-left safe-right">
-        <Link href="/" className="flex h-10 shrink-0 items-center gap-2">
+        <Link href="/" className="relative flex h-10 shrink-0 items-center gap-2 before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-['']">
           <span className="text-xl">🎁</span>
           <span className="font-bold">優待マッチ</span>
         </Link>
 
         <nav className="hidden items-center gap-3 md:flex" aria-label="メインナビゲーション">
           {NAV_ITEMS.map(({ href, label }) => (
-            <Link
+            <NavLink
               key={href}
               href={href}
-              className="whitespace-nowrap text-xs text-muted-foreground transition-colors hover:text-foreground"
+              className="relative whitespace-nowrap text-xs text-muted-foreground transition-colors before:absolute before:-inset-y-1 before:-inset-x-1 before:content-[''] hover:text-foreground aria-[current=page]:font-bold aria-[current=page]:text-foreground"
             >
               {label}
-            </Link>
+            </NavLink>
           ))}
         </nav>
 
@@ -56,9 +57,9 @@ export function AppHeader() {
             <ul>
               {NAV_ITEMS.map(({ href, label }) => (
                 <li key={href}>
-                  <Link href={href} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-muted/50">
+                  <NavLink href={href} className="block min-h-11 rounded-lg px-3 py-3 text-sm hover:bg-muted/50 aria-[current=page]:bg-muted aria-[current=page]:font-bold">
                     {label}
-                  </Link>
+                  </NavLink>
                 </li>
               ))}
             </ul>

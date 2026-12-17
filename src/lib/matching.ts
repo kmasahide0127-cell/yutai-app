@@ -1,5 +1,6 @@
 import { EXPENSE_SLUGS } from "@/lib/expense-slugs";
-import { hasActiveYutai, type Yutai, type PreferenceTag } from "./yutai-data";
+import { hasActiveYutai } from "./yutai-helpers";
+import type { Yutai, PreferenceTag } from "./yutai-types";
 export type { PreferenceTag };
 import type { MatchResult, UserLifestyle } from "@/types/matching";
 
