@@ -36,7 +36,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.28",
-    "satori": "^0.12.2",
+    "satori": "^0.33.5",
     "shadcn": "^4.22.1",
     "tailwindcss": "^4",
     "typescript": "^5",
