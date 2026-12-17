@@ -67,7 +67,7 @@ function BrandResolutionCard({ resolution }: { resolution: BrandResolution }) {
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
               <FirstReceiptNote estimate={firstReceipt} yutai={yutai} />
               <p className="mt-2 text-xs text-muted-foreground">
-                権利付最終日・基準日は祝日の並びで前後します。実際の発送・付与時期は各企業のIR情報でご確認ください。
+                権利付最終日は東証の休業日を考慮して計算していますが、休業日の変更で前後することがあります。実際の発送・付与時期は各企業のIR情報でご確認ください。
               </p>
             </div>
           )}

@@ -1,3 +1,4 @@
+import { lastBusinessDayOnOrBefore, nextBusinessDay } from "@/lib/trading-calendar";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo";
 import { GuideArticle, Note, P, Section, StockLink } from "@/components/guide/GuideArticle";
@@ -16,17 +17,6 @@ const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 function md(d: Date): string {
   return `${d.getMonth() + 1}月${d.getDate()}日(${WEEKDAYS[d.getDay()]})`;
 }
-function nextBusinessDay(d: Date): Date {
-  const n = new Date(d);
-  do n.setDate(n.getDate() + 1);
-  while (n.getDay() === 0 || n.getDay() === 6);
-  return n;
-}
-function lastBusinessDay(year: number, month: number): Date {
-  const d = new Date(year, month, 0);
-  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1);
-  return d;
-}
 function monthList(months: number[]): string {
   return months.map((m) => `${m}月`).join("・");
 }
@@ -43,7 +33,7 @@ export default function RecordDateGuide() {
     const m = base.getMonth() + 1;
     const cum = rightsLastTradingDay(y, m);
     if (cum < new Date(today.getFullYear(), today.getMonth(), today.getDate())) continue;
-    rows.push({ y, m, record: lastBusinessDay(y, m), cum, ex: nextBusinessDay(cum), count: active.filter((s) => s.rightsMonths.includes(m)).length });
+    rows.push({ y, m, record: lastBusinessDayOnOrBefore(new Date(y, m, 0)), cum, ex: nextBusinessDay(cum), count: active.filter((s) => s.rightsMonths.includes(m)).length });
   }
 
   const holding = active.filter((y) => y.holdingRequirement);
@@ -80,8 +70,9 @@ export default function RecordDateGuide() {
 
       <Section id="schedule" title="今後6ヶ月の月末基準日と権利付最終日(概算)">
         <P>
-          当サイトの<Link href="/method#first-receipt" className="text-primary underline">初回受取見込み</Link>と同じ規則(土日のみを除いて数え、祝日・年末年始の休場日は考慮しない)で計算した、今後の月末基準日の日程です。
-          祝日が重なる月は、実際の権利付最終日が表より前になることがあります。
+          当サイトの<Link href="/method#first-receipt" className="text-primary underline">初回受取見込み</Link>と同じ規則で計算した、今後の月末基準日の日程です。
+          東証(JPX)公式の休業日一覧(2026〜2027年分)を反映しており、年末年始も考慮しています。対象期間外の年は土日のみを除いた概算になります。
+          受渡日は約定日の2営業日後(T+2)で、基準日が休業日のときは、その前の最終営業日から2営業日前が権利付最終日です。
         </P>
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-[460px] text-left text-xs">

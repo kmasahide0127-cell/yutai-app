@@ -1,5 +1,6 @@
 "use client";
 
+import { formatYieldPercent } from "@/lib/yield-display";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { DATA_STATS, YUTAI_LIST, formatPriceBasisDate, hasActiveYutai, isAnnualizedYutai, type Yutai } from "@/lib/yutai-data";
@@ -233,7 +234,7 @@ export function StocksListView({ query }: { query: StocksQuery }) {
                     <span className="text-xs text-muted-foreground tabular-nums shrink-0">({yutai.code})</span>
                   </div>
                   <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
-                    年間 {formatYen(yutai.annualValue)} / 利回り {yutai.yieldPercent}% / {yutai.rightsMonths.map((m) => `${m}月`).join("・")}確定
+                    年間 {formatYen(yutai.annualValue)} / 利回り {formatYieldPercent(yutai)} / {yutai.rightsMonths.map((m) => `${m}月`).join("・")}確定
                   </p>
                   {yutai.yieldPercent > YIELD_BASIS_THRESHOLD && (
                     <p className="text-xs text-muted-foreground tabular-nums mt-0.5">

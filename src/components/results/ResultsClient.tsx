@@ -1,5 +1,6 @@
 "use client";
 
+import { formatYieldPercent } from "@/lib/yield-display";
 import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
@@ -902,7 +903,7 @@ export function ResultsClient({
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground">優待利回り</p>
-                            <p className="font-semibold tabular-nums">{yutai.yieldPercent}%</p>
+                            <p className="font-semibold tabular-nums">{formatYieldPercent(yutai)}</p>
                           </div>
                         </div>
 
