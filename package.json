@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "og": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-alias-register.mjs scripts/generate-og.mts",
+    "og": "node --import ./scripts/ts-alias-register.mjs scripts/generate-og.mts",
     "prebuild": "npm run og",
     "prebuild:pages": "npm run og",
     "build": "next build --turbopack",
@@ -13,7 +13,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "draft:model-cases": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-alias-register.mjs scripts/generate-model-cases-draft.mts"
+    "draft:model-cases": "node --import ./scripts/ts-alias-register.mjs scripts/generate-model-cases-draft.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
