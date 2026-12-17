@@ -35,13 +35,6 @@ export function ArticleFrame({ slug, children }: { slug: string; children: React
       <AdSenseScript />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <article className="mx-auto max-w-2xl min-w-0 space-y-8 px-4 py-8">
-        <nav className="text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">トップ</Link>
-          <span className="mx-2">›</span>
-          <Link href="/articles" className="hover:underline">データ分析記事</Link>
-          <span className="mx-2">›</span>
-          <span>{a.title.split(" — ")[0]}</span>
-        </nav>
         <header className="space-y-2">
           <h1 className="text-2xl font-bold leading-snug">{a.title}</h1>
           <p className="text-sm leading-relaxed text-muted-foreground">{a.description}</p>

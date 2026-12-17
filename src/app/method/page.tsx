@@ -43,11 +43,6 @@ export default function MethodPage() {
       <AppHeader />
       <AdSenseScript />
       <div className="mx-auto max-w-2xl min-w-0 space-y-8 px-4 py-8">
-        <nav className="text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">トップ</Link>
-          <span className="mx-2">›</span>
-          <span>算出方法</span>
-        </nav>
 
         <header className="space-y-2">
           <h1 className="text-2xl font-bold">算出方法</h1>

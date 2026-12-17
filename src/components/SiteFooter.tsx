@@ -5,17 +5,35 @@ import { DATA_LAST_UPDATED } from "@/lib/yutai-data";
 // 運営情報(このサイトについて・お問い合わせ)と規約類(利用規約・プライバシーポリシー)、
 // 解説コンテンツ(算出方法・更新履歴)へ辿れるようにする。
 // 以前はトップと診断結果ページにだけ個別のフッターがあり、銘柄ページ・カテゴリページからは辿れなかった。
-const FOOTER_LINKS = [
-  { href: "/stocks", label: "銘柄一覧" },
-  { href: "/expense", label: "出費カテゴリ" },
-  { href: "/articles", label: "データ分析記事" },
-  { href: "/guide", label: "ガイド" },
-  { href: "/method", label: "算出方法" },
-  { href: "/changelog", label: "更新履歴" },
-  { href: "/about", label: "このサイトについて" },
-  { href: "/contact", label: "お問い合わせ" },
-  { href: "/terms", label: "利用規約" },
-  { href: "/privacy", label: "プライバシーポリシー" },
+const FOOTER_GROUPS = [
+  {
+    title: "探す",
+    links: [
+      { href: "/onboarding", label: "生活から診断" },
+      { href: "/expense", label: "出費カテゴリ" },
+      { href: "/search", label: "商品名で探す" },
+      { href: "/experiences", label: "体験から探す" },
+      { href: "/stocks", label: "銘柄一覧" },
+    ],
+  },
+  {
+    title: "読む",
+    links: [
+      { href: "/articles", label: "データ分析記事" },
+      { href: "/guide", label: "ガイド" },
+      { href: "/method", label: "算出方法" },
+      { href: "/changelog", label: "更新履歴" },
+    ],
+  },
+  {
+    title: "サイト情報",
+    links: [
+      { href: "/about", label: "このサイトについて" },
+      { href: "/contact", label: "お問い合わせ" },
+      { href: "/terms", label: "利用規約" },
+      { href: "/privacy", label: "プライバシーポリシー" },
+    ],
+  },
 ] as const;
 
 function formatJapaneseDate(isoDate: string): string {
@@ -30,14 +48,19 @@ export function SiteFooter() {
         本サービスは情報提供を目的としており、投資判断はご自身の責任でお願いします。ご利用にあたっては
         <Link href="/terms" className="underline">利用規約</Link>をご確認ください。
       </p>
-      <nav aria-label="フッターナビゲーション">
-        <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-          {FOOTER_LINKS.map(({ href, label }) => (
-            <li key={href}>
-              <Link prefetch={false} href={href} className="hover:underline">{label}</Link>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="フッターナビゲーション" className="grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
+        {FOOTER_GROUPS.map(({ title, links }) => (
+          <div key={title}>
+            <p className="mb-1 font-medium text-foreground">{title}</p>
+            <ul className="space-y-1">
+              {links.map(({ href, label }) => (
+                <li key={href}>
+                  <Link prefetch={false} href={href} className="inline-block py-1 hover:underline">{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
       <p>© 2026 優待マッチ | データ取得日: {formatJapaneseDate(DATA_LAST_UPDATED)}</p>
     </footer>

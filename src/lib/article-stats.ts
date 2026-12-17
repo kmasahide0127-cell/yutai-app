@@ -210,6 +210,11 @@ export const BENEFIT_KINDS: BenefitKind[] = [
   { key: "ride", label: "乗車券・施設利用券・招待券", test: /乗車|乗船|搭乗|入園|入館|招待|宿泊/ },
 ];
 
+/** 銘柄の優待の種類(BENEFIT_KINDS の先頭一致)。どれにも当たらなければ null */
+export function benefitKindOf(y: Yutai): BenefitKind | null {
+  return BENEFIT_KINDS.find((k) => k.test.test(y.description)) ?? null;
+}
+
 export function benefitKindCounts(list: Yutai[]) {
   const rows = activeList(list);
   const counts = new Map<string, number>(BENEFIT_KINDS.map((k) => [k.key, 0] as [string, number]));

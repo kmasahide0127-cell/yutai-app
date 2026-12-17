@@ -16,11 +16,6 @@ export default function GuideIndexPage() {
     <div className="min-h-screen bg-background text-foreground">
       <AppHeader />
       <div className="mx-auto max-w-2xl min-w-0 space-y-8 px-4 py-8">
-        <nav className="text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">トップ</Link>
-          <span className="mx-2">›</span>
-          <span>ガイド</span>
-        </nav>
         <header className="space-y-2">
           <h1 className="text-2xl font-bold">株主優待のガイド</h1>
           <p className="text-sm leading-relaxed text-muted-foreground">

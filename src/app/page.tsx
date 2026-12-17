@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { buttonVariants } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
-import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, isAnnualizedYutai, isVerifiedYutai } from "@/lib/yutai-data";
+import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, isAnnualizedYutai } from "@/lib/yutai-data";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
-import { ProductSearchForm } from "@/components/search/ProductSearchForm";
 import { GUIDES } from "@/lib/guides";
 import { ARTICLES } from "@/lib/articles";
+import { MODEL_CASES, runModelCase } from "@/lib/model-cases";
 
 export const metadata: Metadata = {
   title: { absolute: "優待マッチ - 生活逆引き型 株主優待マッチング" },
@@ -20,10 +20,6 @@ export const metadata: Metadata = {
 function formatDate(dateStr: string): string {
   const [y, m, d] = dateStr.split("-");
   return `${y}年${parseInt(m)}月${parseInt(d)}日`;
-}
-
-function formatYen(value: number): string {
-  return value.toLocaleString("ja-JP") + "円相当";
 }
 
 // 「掲載データの作り方」の導線。数字の根拠となる解説ページへ回遊できるようにする
@@ -52,49 +48,22 @@ const GUIDE_LINKS = [
 
 const MONTH_LABELS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
 
-function buildCalendarData() {
-  return MONTH_LABELS.map((label, i) => {
-    const monthNum = i + 1;
-    const matched = YUTAI_LIST.filter(
-      (y) => isAnnualizedYutai(y) && y.rightsMonths.includes(monthNum)
-    );
-    const examples = matched
-      .sort((a, b) => {
-        if (isVerifiedYutai(a) && !isVerifiedYutai(b)) return -1;
-        if (!isVerifiedYutai(a) && isVerifiedYutai(b)) return 1;
-        return b.annualValue - a.annualValue;
-      })
-      .slice(0, 2);
-    return { label, count: matched.length, examples };
-  });
+/** 月ごとの権利確定銘柄数(複数月に確定する銘柄は各月で数える) */
+function buildMonthCounts(): number[] {
+  return MONTH_LABELS.map((_, i) => YUTAI_LIST.filter((y) => isAnnualizedYutai(y) && y.rightsMonths.includes(i + 1)).length);
 }
 
-const FEATURES = [
-  {
-    title: "生活から逆引き検索",
-    body: "優待ありきではなく、毎月の出費カテゴリから逆引きでマッチングします。実際に使える優待が見つかりやすいのが特徴です。",
-  },
-  {
-    title: "商品名からの逆引き",
-    body: "「ReFa が欲しい」「AR グラスが気になる」といった商品起点でも探せます。ブランドを展開する会社が非上場の場合も0件にせず、非上場である事実と、その商品を買える小売の優待を候補として表示します。",
-  },
-  {
-    title: "体験からの提案",
-    body: "クルーズ・温泉旅館・レストラン・ゴルフなど、したい体験から優待銘柄を提案します。投資可能額を入れると「届く特典」と「届かない特典」を分けて表示し、割引額の大きさと投資効率のどちらを優先するか切り替えられます。",
-  },
-  {
-    title: `${EXPENSE_CATEGORIES.length}カテゴリ対応`,
-    body: `外食・通信・旅行・美容・趣味・子育てなど、日常生活の出費カテゴリ全${EXPENSE_CATEGORIES.length}種に対応しています。`,
-  },
-  {
-    title: `優待実施中${DATA_STATS.active}銘柄・うち${DATA_STATS.activeVerified}銘柄検証済み`,
-    body: `優待を実施中の${DATA_STATS.active}銘柄を掲載。うち${DATA_STATS.activeVerified}銘柄は企業IR・適時開示で内容を確認した「検証済み」、${DATA_STATS.activeReference}銘柄は証券会社の優待ページでの照合などによる「参考情報」です。`,
-  },
-  {
-    title: "5年・10年プランで無理なく完成",
-    body: "資産に余裕がある方は急いで揃える必要はありません。株式に使ってもよい総額を入力すると、5年・10年かけて優待カレンダーを完成させる年ごとの投資計画を提案します。",
-  },
-];
+/** 診断結果の見本。モデルケースの先頭1件を、ビルド時に掲載データから計算する */
+function buildSampleResult() {
+  return runModelCase(MODEL_CASES[0]);
+}
+
+const ENTRANCES = [
+  { href: "/onboarding", emoji: "🧾", title: "生活費から", body: "毎月の出費カテゴリと予算から、年間の優待カレンダーを組み立てます。" },
+  { href: "/search", emoji: "🔎", title: "商品名から", body: "欲しい商品・ブランド名から、関係する優待の候補を逆引きします。" },
+  { href: "/experiences", emoji: "🎐", title: "体験から", body: "クルーズ・温泉旅館・ゴルフなど、したい体験から探します。" },
+  { href: "/stocks", emoji: "🧮", title: "条件で絞る", body: "予算・株数・権利確定月・継続保有条件で全銘柄を絞り込みます。" },
+] as const;
 
 const FAQ_ITEMS = [
   {
@@ -120,252 +89,100 @@ const FAQ_ITEMS = [
 ];
 
 export default function Home() {
-  const calendarData = buildCalendarData();
+  const monthCounts = buildMonthCounts();
+  const maxCount = Math.max(...monthCounts);
+  const sample = buildSampleResult();
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <AppHeader />
 
-      {/* ── 1. ヒーローセクション ──────────────────────────── */}
-      <section className="w-full flex flex-col items-center text-center px-4 pt-16 pb-10">
-        <header className="mb-6">
-          <h1 className="text-4xl font-bold tracking-tight">優待マッチ</h1>
-          <p className="text-base text-muted-foreground mt-2">生活逆引き型 株主優待マッチング</p>
-        </header>
-        <p className="text-xl text-muted-foreground max-w-md">
-          あなたの生活に合う株主優待を見つけます
-        </p>
-        {/* 日本語が単語・助詞の途中で折れないよう、文節ごとに inline-block で区切る */}
-        <p className="text-sm text-muted-foreground max-w-xl mt-2 leading-relaxed">
-          <span className="inline-block">今年度の予算で組めるところから始めて、</span>
-          <span className="inline-block">来年以降も少しずつ買い足しながら</span>
-          <span className="inline-block">年間優待カレンダーを完成させていけます</span>
-        </p>
-        <div className="flex flex-col items-center gap-3 mt-8 w-full">
-          <Link href="/onboarding" className={buttonVariants({ size: "lg" })}>
-            始める(無料・1分)
-          </Link>
-          <p className="text-xs text-muted-foreground text-center mt-2">
-            データ最終更新: {formatDate(DATA_LAST_UPDATED)}
+      {/* ── 1. ヒーロー: 診断結果の見本 + 4つの入口 ── */}
+      <section className="w-full max-w-2xl mx-auto px-4 pt-10 pb-6 space-y-5" aria-labelledby="hero-heading">
+        <header className="space-y-2">
+          <h1 id="hero-heading" className="text-3xl font-bold tracking-tight">優待マッチ</h1>
+          <p className="text-base text-muted-foreground">
+            毎月の出費や欲しい商品から、生活で使える株主優待の候補を探せます(生活逆引き型)。
           </p>
-          {/* 掲載数・検証済み数の表示はここ(ヒーロー)と「サイトの特徴」の詳細説明の2か所に集約する */}
-          <div className="grid grid-cols-3 gap-3 w-full max-w-lg mt-2">
-            {(
-              [
-                { value: `${DATA_STATS.active}`, unit: "銘柄", label: "優待実施中" },
-                { value: `${DATA_STATS.activeVerified}`, unit: "銘柄", label: "検証済み" },
-                { value: `${EXPENSE_CATEGORIES.length}`, unit: "カテゴリ", label: "出費カテゴリ数" },
-              ] as const
-            ).map(({ value, unit, label }) => (
-              <div key={label} className="text-center py-3 rounded-lg bg-muted/30">
-                <div className="text-xl font-bold text-foreground">{value}<span className="text-xs font-normal">{unit}</span></div>
-                <div className="text-xs text-muted-foreground mt-0.5">{label}</div>
-              </div>
-            ))}
-          </div>
+        </header>
+
+        <div className="rounded-xl border border-border bg-card p-4 space-y-2" aria-label="診断結果の見本">
+          <p className="text-xs font-medium text-muted-foreground">診断結果の見本: {sample.input.label}</p>
+          <p className="text-sm tabular-nums">
+            {sample.picks.length}銘柄を組み合わせ、{sample.coveredMonths.length}か月に権利確定。
+            必要投資額の合計 {sample.totalInvestment.toLocaleString("ja-JP")}円 / 年間優待価値の合計 {sample.totalAnnualValue.toLocaleString("ja-JP")}円相当({sample.yieldPercent}%)
+          </p>
+          <p className="text-xs text-muted-foreground">
+            掲載データから自動で計算した例です。結果は入力内容によって変わります(参考情報)。
+            <Link href="/model-cases" className="ml-1 text-primary underline">ほかの例を見る</Link>
+          </p>
         </div>
+
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="探し方を選ぶ">
+          {ENTRANCES.map(({ href, emoji, title, body }) => (
+            <li key={href}>
+              <Link href={href} className="block h-full rounded-xl border border-border bg-card p-4 hover:bg-muted/50 transition-colors">
+                <p className="font-semibold text-sm"><span aria-hidden="true">{emoji} </span>{title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{body}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-muted-foreground">
+          データ最終更新: {formatDate(DATA_LAST_UPDATED)} / 優待実施中{DATA_STATS.active}銘柄(うち検証済み{DATA_STATS.activeVerified}銘柄)
+        </p>
       </section>
 
-      {/* ── 各コンテンツセクション ──────────────────────────── */}
-      <div className="w-full max-w-2xl mx-auto px-4 pb-16 space-y-14">
-
-        {/* ── 2. サービス紹介 ── */}
-        <section aria-labelledby="service-intro-heading">
-          <div className="border border-border rounded-xl p-6 bg-card space-y-4">
-            <h2 id="service-intro-heading" className="text-lg font-bold text-foreground">
-              優待マッチとは
-            </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              優待マッチは、毎月の生活費からそれを削減できる株主優待を
-              <strong className="text-foreground">逆引きで探せる</strong>情報提供サービスです。
-              外食、日用品、通信、旅行、美容、趣味など、日常生活の出費カテゴリから検索でき、
-              優待実施中の銘柄を掲載しています。掲載銘柄の一部は、企業IR・適時開示で内容を確認した「検証済み」です
-              （掲載数・検証済み数はページ上部の表示をご覧ください）。
-            </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              本サービスは個人開発で運営しています。
-            </p>
-          </div>
-        </section>
-
-        {/* ── 3. 使い方3ステップ ── */}
-        <section aria-labelledby="steps-heading">
-          <h2 id="steps-heading" className="text-base font-bold text-foreground mb-4">
-            使い方 ― 3ステップで完了
-          </h2>
-          <ol className="space-y-3">
-            {[
-              {
-                step: "1",
-                title: "出費カテゴリを選ぶ",
-                body: "外食・通信費・旅行費など、毎月かかる出費カテゴリにチェックを入れます。",
-              },
-              {
-                step: "2",
-                title: "条件を入力する",
-                body: "今年度、優待に使える予算の目安と世帯構成を選びます。個人情報の入力は不要です。",
-              },
-              {
-                step: "3",
-                title: "年間優待カレンダーを組み立てる",
-                body: "予算内で権利確定月が分散する組み合わせを自動提案。今年埋まらない月は来年以降の買い足し候補として表示し、1年かけてカレンダーを完成させていけます。",
-              },
-            ].map(({ step, title, body }) => (
-              <li key={step} className="flex gap-4 items-start p-4 rounded-xl border border-border bg-card">
-                <span className="shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center">
-                  {step}
-                </span>
-                <div>
-                  <p className="font-semibold text-sm text-foreground">{title}</p>
-                  <p className="text-sm text-muted-foreground mt-0.5">{body}</p>
-                </div>
-              </li>
-            ))}
+      <div className="w-full max-w-2xl mx-auto px-4 pb-16 space-y-12">
+        {/* ── 2. 優待マッチとは・特徴・使い方(1ブロックに統合) ── */}
+        <section aria-labelledby="about-heading" className="rounded-xl border border-border bg-card p-5 space-y-4">
+          <h2 id="about-heading" className="text-lg font-bold">優待マッチとは</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            毎月の生活費から、それに使える株主優待を<strong className="text-foreground">逆引きで探せる</strong>情報提供サービスです。
+            優待を起点にせず、普段使うブランド・サービスから出発します。個人開発で運営しており、登録やログインは不要です。
+          </p>
+          <ul className="space-y-1.5 text-sm text-muted-foreground list-disc pl-5">
+            <li>生活費・商品名・体験のどこからでも探せます</li>
+            <li>優待実施中{DATA_STATS.active}銘柄のうち{DATA_STATS.activeVerified}銘柄は企業IR・適時開示で確認した「検証済み」、{DATA_STATS.activeReference}銘柄は証券会社の優待ページで照合した「参考情報」です</li>
+            <li>入力内容はブラウザ内にだけ保存し、サーバーには送りません</li>
+          </ul>
+          <ol className="space-y-1.5 text-sm text-muted-foreground list-decimal pl-5">
+            <li>出費カテゴリを選ぶ(全{EXPENSE_CATEGORIES.length}種)</li>
+            <li>今年度の予算の目安と世帯構成を入力する</li>
+            <li>権利確定月が分散する組み合わせの候補を確認する</li>
           </ol>
-          <div className="mt-4 text-center">
-            <Link href="/onboarding" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              今すぐ試してみる →
-            </Link>
-          </div>
+          <Link href="/onboarding" className={buttonVariants({ size: "sm" })}>診断を始める(無料)</Link>
         </section>
 
-        {/* ── 3.5 商品名からの逆引き・体験からの提案(目的が決まっている人向けの補助導線) ── */}
-        <section aria-labelledby="direct-search-heading">
-          <h2 id="direct-search-heading" className="text-base font-bold text-foreground mb-4">
-            目的が決まっている方はこちら
-          </h2>
-          <div className="space-y-4 text-left">
-            <div className="space-y-2">
-              <h3 className="text-sm font-bold">欲しい商品が決まっている場合</h3>
-              <p className="text-xs text-muted-foreground">
-                商品名・ブランド名から、関係する優待銘柄の候補を逆引きできます。
-              </p>
-              <ProductSearchForm />
-            </div>
-            <div className="space-y-2 border-t border-border pt-4">
-              <h3 className="text-sm font-bold">したい体験が決まっている場合</h3>
-              <p className="text-xs text-muted-foreground">
-                クルーズ・温泉旅館・レストラン・ゴルフなど、したい体験から優待銘柄の候補を提案します。
-              </p>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-muted-foreground">例:</span>
-                {["クルーズ", "温泉旅館", "レストラン", "ゴルフ"].map((example) => (
-                  <span
-                    key={example}
-                    className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground whitespace-nowrap"
-                  >
-                    {example}
-                  </span>
-                ))}
-              </div>
-              <Link
-                href="/experiences"
-                className={buttonVariants({ variant: "outline", className: "w-full" })}
-              >
-                🎐 体験から探す
-              </Link>
-            </div>
-          </div>
-        </section>
-
-
-        {/* ── 4. 年間優待カレンダー例 ── */}
+        {/* ── 3. 月別の銘柄数(棒グラフ) ── */}
         <section aria-labelledby="calendar-heading">
-          <h2 id="calendar-heading" className="text-base font-bold text-foreground mb-1">
-            年間優待カレンダー例
-          </h2>
-          <p className="text-xs text-muted-foreground mb-4">
-            株主優待は権利確定月に保有していると受け取れます。月ごとの掲載銘柄数と、その月の代表例（各月2銘柄まで）を示します（参考情報）。
-            権利確定月は3月に集中する企業が多いため、月ごとの銘柄数には偏りがあります。
+          <h2 id="calendar-heading" className="text-base font-bold mb-1">権利確定月ごとの銘柄数</h2>
+          <p className="text-xs text-muted-foreground mb-3">
+            月をタップすると、その月に権利確定する銘柄の一覧を開けます。3月に集中する傾向があり、月ごとの銘柄数には偏りがあります(参考情報)。
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {calendarData.map(({ label, count, examples }) => (
-              <div key={label} className="border border-border rounded-xl p-3 bg-card space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm text-foreground">{label}</span>
-                  <span className="text-xs text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded-md">
-                    {count}銘柄
-                  </span>
-                </div>
-                {examples.length > 0 ? (
-                  <ul className="space-y-1.5">
-                    {examples.map((ex) => (
-                      <li key={ex.code}>
-                        <Link prefetch={false}
-                          href={`/stocks/${ex.code}`}
-                          className="block text-xs hover:opacity-80 transition-opacity"
-                        >
-                          <span className="font-medium text-foreground leading-tight">{ex.name}</span>
-                          <br />
-                          <span className="text-muted-foreground">年{formatYen(ex.annualValue)}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-xs text-muted-foreground">該当銘柄なし</p>
-                )}
-              </div>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground mt-3">
-            ※ 表示は参考例です。権利確定月・優待内容は変更される場合があります。最新情報は各企業のIRページをご確認ください。
-          </p>
+          <MonthBars counts={monthCounts} max={maxCount} />
         </section>
 
-        {/* ── 5. カテゴリから探す ── */}
+        {/* ── 4. 出費カテゴリ ── */}
         <section aria-labelledby="category-heading">
-          <h2 id="category-heading" className="text-base font-bold text-foreground mb-3">
-            出費カテゴリから探す
-          </h2>
+          <h2 id="category-heading" className="text-base font-bold mb-3">出費カテゴリから探す</h2>
           <div className="flex flex-wrap gap-1.5">
             {Object.entries(EXPENSE_CATEGORY_SLUGS).map(([cat, slug]) => (
-              <Link prefetch={false}
-                key={slug}
-                href={`/expense/${slug}`}
-                className="inline-flex items-center px-2.5 py-1 rounded-md border border-border bg-card text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
-              >
+              <Link prefetch={false} key={slug} href={`/expense/${slug}`}
+                className="inline-flex min-h-11 items-center px-3 rounded-md border border-border bg-card text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors">
                 {cat}
               </Link>
             ))}
           </div>
-          <div className="mt-4 text-center">
-            <Link href="/stocks" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              優待実施中{DATA_STATS.active}銘柄の一覧を見る →
-            </Link>
-          </div>
         </section>
 
-        {/* ── 6. サイトの特徴 ── */}
-        <section aria-labelledby="features-heading">
-          <h2 id="features-heading" className="text-base font-bold text-foreground mb-4">
-            サイトの特徴
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {FEATURES.map(({ title, body }) => (
-              <div key={title} className="border border-border rounded-xl p-4 bg-card">
-                <p className="font-semibold text-sm text-foreground mb-1.5">{title}</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">{body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── 6.3 データ分析記事・ガイド・運営者情報への導線 ── */}
+        {/* ── 5. 記事・ガイド ── */}
         <section aria-labelledby="articles-heading">
-          <h2 id="articles-heading" className="text-base font-bold text-foreground mb-2">
-            データ分析記事
-          </h2>
-          <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-            掲載データを集計し、利回り・必要投資額・権利確定月・継続保有条件などの全体像を図表で整理しました。各記事に計算方法と出典を付けています。
-          </p>
+          <h2 id="articles-heading" className="text-base font-bold mb-2">データ分析記事とガイド</h2>
           <ul className="space-y-2">
-            {ARTICLES.slice(0, 4).map((a) => (
+            {ARTICLES.slice(0, 3).map((a) => (
               <li key={a.slug}>
-                <Link prefetch={false}
-                  href={`/articles/${a.slug}`}
-                  className="block border border-border rounded-xl p-4 bg-card hover:bg-muted/50 transition-colors"
-                >
+                <Link prefetch={false} href={`/articles/${a.slug}`} className="block border border-border rounded-xl p-4 bg-card hover:bg-muted/50 transition-colors">
                   <p className="font-semibold text-sm text-primary underline mb-1">{a.title}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{a.description}</p>
                 </Link>
@@ -375,114 +192,75 @@ export default function Home() {
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <Link href="/articles" className="text-primary underline">記事の一覧(全{ARTICLES.length}本)</Link>
             <Link href="/guide" className="text-primary underline">ガイド(全{GUIDES.length}本)</Link>
-            <Link href="/about" className="text-primary underline">運営者とデータの確かめ方(このサイトについて)</Link>
+            <Link href="/about" className="text-primary underline">このサイトについて</Link>
           </p>
         </section>
 
-        {/* ── 6.4 ガイド記事(読み物)への導線 ── */}
-        <section aria-labelledby="guide-articles-heading">
-          <h2 id="guide-articles-heading" className="text-base font-bold text-foreground mb-2">
-            株主優待のガイド
-          </h2>
-          <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-            受け取るまでの流れ・権利付最終日と継続保有条件・権利確定月の分散・情報の確かめ方・変更や廃止の実例を、掲載データをもとに解説しています。
-          </p>
-          <ul className="space-y-2">
-            {GUIDES.map((g) => (
-              <li key={g.slug}>
-                <Link prefetch={false}
-                  href={`/guide/${g.slug}`}
-                  className="block border border-border rounded-xl p-4 bg-card hover:bg-muted/50 transition-colors"
-                >
-                  <p className="font-semibold text-sm text-primary underline mb-1">{g.title}</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{g.description}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs">
-            <Link href="/guide" className="text-primary underline">ガイドの一覧へ</Link>
-          </p>
-        </section>
-
-        {/* ── 6.5 データの作り方(解説コンテンツへの導線) ── */}
-        <section aria-labelledby="guide-heading">
-          <h2 id="guide-heading" className="text-base font-bold text-foreground mb-2">
-            掲載データの作り方
-          </h2>
-          <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-            年間優待価値・利回り・初回受取見込みなどの数字は、決まったルールで掲載データから計算しています。
-            計算方法と、優待の変更・廃止の記録はそれぞれのページで公開しています。
-          </p>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {GUIDE_LINKS.map(({ href, title, body }) => (
-              <li key={href}>
-                <Link prefetch={false}
-                  href={href}
-                  className="block h-full border border-border rounded-xl p-4 bg-card hover:bg-muted/50 transition-colors"
-                >
-                  <p className="font-semibold text-sm text-primary underline mb-1.5">{title}</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{body}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* ── 7. よくある質問 ── */}
-        <section aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="text-base font-bold text-foreground mb-4">
-            よくある質問
-          </h2>
-          <div className="space-y-2">
-            {FAQ_ITEMS.map(({ q, a }) => (
-              <details
-                key={q}
-                className="border border-border rounded-xl bg-card overflow-hidden"
-              >
-                <summary className="px-4 py-3 text-sm font-medium text-foreground cursor-pointer select-none flex items-start gap-2 list-none [&::-webkit-details-marker]:hidden">
-                  <span className="shrink-0 text-primary font-bold mt-px">Q.</span>
-                  <span>{q}</span>
-                </summary>
-                <div className="px-4 pb-4 pt-2 border-t border-border">
-                  <p className="text-xs text-muted-foreground leading-relaxed">{a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
-
-
-        {/* ── 8. 注意事項・免責 ── */}
-        <section aria-labelledby="disclaimer-heading">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30 p-5 space-y-3">
-            <h2 id="disclaimer-heading" className="font-bold text-sm text-foreground">
-              重要な注意事項
-            </h2>
-            <ul className="space-y-2 text-xs text-muted-foreground leading-relaxed list-disc list-inside">
-              <li>
-                本サービスは<strong className="text-foreground">情報提供のみ</strong>を目的としており、
-                投資助言・投資勧誘にはあたりません。
-              </li>
-              <li>
-                個別銘柄の売買推奨・目標株価の提示・将来の投資成果の保証は行いません。
-              </li>
-              <li>
-                <strong className="text-foreground">投資判断はご自身の責任</strong>で行ってください。
-                本サービスの情報を利用した投資に伴う損益について、運営者は一切の責任を負いません。
-              </li>
-              <li>
-                優待情報は変更・廃止される場合があります。最新情報は各企業のIR情報をご確認ください。
-              </li>
-              <li>
-                本サービスはすべてのユーザーデータをブラウザ内に保存します。
-                サーバーへの個人情報送信は行いません。
-              </li>
+        {/* ── 6. FAQ・データの作り方(折りたたみ。内容はHTMLに残す) ── */}
+        <section aria-labelledby="faq-heading" className="space-y-2">
+          <h2 id="faq-heading" className="text-base font-bold mb-2">よくある質問・データの作り方</h2>
+          {FAQ_ITEMS.map(({ q, a }) => (
+            <details key={q} className="border border-border rounded-xl bg-card overflow-hidden">
+              <summary className="px-4 py-3 min-h-11 text-sm font-medium cursor-pointer select-none">{q}</summary>
+              <div className="px-4 pb-4 pt-2 border-t border-border">
+                <p className="text-xs text-muted-foreground leading-relaxed">{a}</p>
+              </div>
+            </details>
+          ))}
+          <details className="border border-border rounded-xl bg-card overflow-hidden">
+            <summary className="px-4 py-3 min-h-11 text-sm font-medium cursor-pointer select-none">掲載データの作り方</summary>
+            <ul className="grid grid-cols-1 gap-3 px-4 pb-4 pt-3 border-t border-border sm:grid-cols-2">
+              {GUIDE_LINKS.map(({ href, title, body }) => (
+                <li key={href}>
+                  <Link prefetch={false} href={href} className="block h-full rounded-lg border border-border p-3 hover:bg-muted/50">
+                    <p className="font-semibold text-sm text-primary underline mb-1">{title}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{body}</p>
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </details>
         </section>
 
+        {/* ── 7. 注意事項(免責は1回。利用規約へのリンク付き) ── */}
+        <section aria-labelledby="disclaimer-heading">
+          <details className="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30 p-5">
+            <summary className="cursor-pointer font-bold text-sm min-h-6" id="disclaimer-heading">重要な注意事項</summary>
+            <ul className="mt-3 space-y-2 text-xs text-muted-foreground leading-relaxed list-disc list-inside">
+              <li>本サービスは<strong className="text-foreground">情報提供のみ</strong>を目的としており、投資助言・投資勧誘にはあたりません。</li>
+              <li>個別銘柄の売買推奨・目標株価の提示・将来の投資成果の保証は行いません。</li>
+              <li><strong className="text-foreground">投資判断はご自身の責任</strong>で行ってください。</li>
+              <li>優待情報は変更・廃止される場合があります。最新情報は各企業のIR情報をご確認ください。</li>
+              <li>ユーザーデータはすべてブラウザ内に保存し、サーバーへの個人情報送信は行いません。</li>
+              <li><Link href="/terms" className="text-primary underline">利用規約</Link>もご確認ください。</li>
+            </ul>
+          </details>
+        </section>
       </div>
     </div>
+  );
+}
+
+/** 月別の銘柄数の棒グラフ(インラインSVG)。各月から /months/N へ */
+function MonthBars({ counts, max }: { counts: number[]; max: number }) {
+  const W = 600, H = 190, top = 24, bottom = 30, barW = 32, gap = (W - 12 * barW) / 13;
+  const alt = `権利確定月ごとの掲載銘柄数: ${counts.map((c, i) => `${i + 1}月${c}銘柄`).join("、")}`;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt} className="w-full h-auto">
+      <title>{alt}</title>
+      {counts.map((c, i) => {
+        const h = max > 0 ? ((H - top - bottom) * c) / max : 0;
+        const x = gap + i * (barW + gap);
+        const y = H - bottom - h;
+        return (
+          <a key={i} href={`/months/${i + 1}`} aria-label={`${i + 1}月に権利確定する銘柄(${c}銘柄)の一覧`}>
+            <rect x={x - gap / 2} y={0} width={barW + gap} height={H} fill="transparent" />
+            <rect x={x} y={y} width={barW} height={h} rx={3} className="fill-primary" />
+            <text x={x + barW / 2} y={y - 5} textAnchor="middle" className="fill-foreground" fontSize="12">{c}</text>
+            <text x={x + barW / 2} y={H - 10} textAnchor="middle" className="fill-muted-foreground" fontSize="12">{i + 1}月</text>
+          </a>
+        );
+      })}
+    </svg>
   );
 }
