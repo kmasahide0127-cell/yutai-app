@@ -1,4 +1,5 @@
-import holidayData from "../../data/jpx-holidays.json";
+// with { type: "json" } は Node で直接実行する scripts(OGP生成)から読むために必要
+import holidayData from "../../data/jpx-holidays.json" with { type: "json" };
 
 // 東証の休業日(出典・取得日・対象期間は data/jpx-holidays.json に記録)。
 const HOLIDAYS = new Set<string>(holidayData.holidays.map((h) => h.date));

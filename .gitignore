@@ -53,3 +53,9 @@ next-env.d.ts
 
 # local scratch
 /.scratch/
+
+# ビルド前に scripts/generate-og.mts が生成するOGP画像
+/public/og/
+
+# OG生成用フォントのキャッシュ(ビルド時に取得)
+/scripts/fonts/*.woff
