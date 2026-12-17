@@ -90,13 +90,6 @@ export function ExperiencesView({
     <>
       {/* 入力画面(検索前・選択前)には広告タグを読み込まない */}
       <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 py-8">
-        <nav className="text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">
-            トップ
-          </Link>
-          <span className="mx-2">›</span>
-          <span>体験から探す</span>
-        </nav>
 
         <header className="space-y-1">
           <h1 className="text-2xl font-bold">体験から株主優待を探す</h1>

@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 // ヘッダーに常設する導線。「やり直す」(診断条件のリセット)は入力内容を消す操作なので
 // ヘッダーには置かず、/results ページ内にだけ置く。
 const NAV_ITEMS = [
-  { href: "/onboarding", label: "生活から診断" },
+  { href: "/onboarding", label: "診断" },
   { href: "/expense", label: "出費カテゴリ" },
-  { href: "/search", label: "商品名で探す" },
-  { href: "/experiences", label: "体験から探す" },
+  { href: "/search", label: "商品名" },
+  { href: "/experiences", label: "体験" },
   { href: "/stocks", label: "銘柄一覧" },
   { href: "/articles", label: "記事" },
+  { href: "/guide", label: "ガイド" },
 ] as const;
 
 /**
@@ -19,6 +21,7 @@ const NAV_ITEMS = [
  */
 export function AppHeader() {
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-sm safe-top">
       <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3 safe-left safe-right">
         <Link href="/" className="flex h-10 shrink-0 items-center gap-2">
@@ -63,5 +66,7 @@ export function AppHeader() {
         </details>
       </div>
     </header>
+    <Breadcrumbs />
+    </>
   );
 }

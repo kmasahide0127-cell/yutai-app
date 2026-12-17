@@ -114,11 +114,6 @@ export default async function ExpenseCategoryPage({
       <div className="mx-auto max-w-2xl min-w-0 space-y-8 px-4 py-8">
 
         {/* パンくず */}
-        <nav className="text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">トップ</Link>
-          <span className="mx-2">›</span>
-          <span>{expense}の優待</span>
-        </nav>
 
         {/* ヘッダー */}
         <header className="space-y-2">

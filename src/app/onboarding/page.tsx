@@ -21,6 +21,16 @@ import {
   type PreferenceTag,
 } from "@/lib/matching";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { YUTAI_LIST, isAnnualizedYutai } from "@/lib/yutai-data";
+import { yutaiMatchesExpense } from "@/lib/matching";
+
+// 予算の選択ボタン(万円)
+const BUDGET_CHOICES = [10, 30, 50, 100, 200] as const;
+// 「とりあえず見る」で使うプリセット数と既定の予算(万円)
+const QUICK_PRESET_COUNT = 3;
+const QUICK_BUDGET_MAN = 30;
 
 const CAR_CATEGORY = "車関連費(ガソリン・駐車場・整備)" as const;
 
@@ -316,6 +326,15 @@ function OnboardingContent() {
     }
   };
 
+  // 現在の該当銘柄数 = 年換算できる優待のうち、選択中の出費カテゴリのいずれかに対応し、予算内のもの
+  // (出費カテゴリ未選択なら全銘柄)
+  const matchedCount = YUTAI_LIST.filter(
+    (y) =>
+      isAnnualizedYutai(y) &&
+      (expenseCategories.length === 0 || expenseCategories.some((e) => yutaiMatchesExpense(y, e as ExpenseCategory))) &&
+      (!maxInvestment || y.approxInvestment <= maxInvestment)
+  ).length;
+
   const resultsHref =
     currentStep === 4
       ? buildResultsUrl(
@@ -338,10 +357,19 @@ function OnboardingContent() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <Breadcrumbs />
       {currentStep > 0 && <ProgressBar currentStep={currentStep} />}
 
       <div className={cn("px-4 py-8", currentStep > 0 ? "pb-32" : "pb-12")}>
         <div className="mx-auto max-w-2xl space-y-6">
+
+          {/* 現在の該当銘柄数(各ステップ共通) */}
+          <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground tabular-nums" aria-live="polite">
+            現在の該当銘柄: {matchedCount}銘柄
+            {currentStep >= 1 && `(選択中の出費カテゴリ${expenseCategories.length}件`}
+            {currentStep >= 1 && maxInvestment ? ` / 予算${(maxInvestment / 10000).toLocaleString()}万円以内` : ""}
+            {currentStep >= 1 && ")"}
+          </p>
 
           {/* Step 0: タイプ選択 */}
           {currentStep === 0 && (
@@ -382,10 +410,40 @@ function OnboardingContent() {
               <button
                 type="button"
                 onClick={() => router.push("/onboarding?step=1")}
-                className="w-full rounded-xl border border-border px-4 py-3.5 text-sm text-muted-foreground transition-colors hover:bg-muted/50"
+                className="w-full min-h-11 rounded-xl border border-border px-4 py-3.5 text-sm text-muted-foreground transition-colors hover:bg-muted/50"
               >
                 じぶんで選ぶ →
               </button>
+
+              <div className="space-y-2 rounded-xl border border-border p-4">
+                <p className="text-sm font-medium">とりあえず見る</p>
+                <p className="text-xs text-muted-foreground">
+                  入力を省いて、予算{QUICK_BUDGET_MAN}万円・2人世帯の仮条件で結果の例を見られます(あとで条件を変えられます)。
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {TYPE_PRESETS.slice(0, QUICK_PRESET_COUNT).map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setExpenseCategories(preset.expenseCategories);
+                        setPreferenceTags(preset.preferenceTags);
+                        setMaxInvestment(QUICK_BUDGET_MAN * 10000);
+                        setInvestmentInput(String(QUICK_BUDGET_MAN));
+                        router.push(
+                          buildResultsUrl(preset.expenseCategories, QUICK_BUDGET_MAN * 10000, 2, null, preset.preferenceTags, null, null)
+                        );
+                      }}
+                      className="min-h-11 rounded-full border border-border px-3 text-xs hover:bg-muted/50"
+                    >
+                      {preset.emoji} {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="text-center text-xs">
+                <Link href="/stocks" className="text-primary underline">診断せず、銘柄一覧から条件で探す</Link>
+              </p>
             </section>
           )}
 
@@ -519,11 +577,31 @@ function OnboardingContent() {
               <div className="space-y-1">
                 <h2 className="text-xl font-bold">今年度、優待に使える予算は?</h2>
                 <p className="text-sm text-muted-foreground">
-                  総資産ではなく、今年新たに優待用に投資できる金額の目安です。半角数字で入力してください(例: 150 → 150万円)
+                  総資産ではなく、今年新たに優待用に投資できる金額の目安です。ボタンで選ぶか、数字で入力してください(例: 150 → 150万円。全角数字も自動で半角に変換します)
                 </p>
                 <p className="text-xs text-muted-foreground">
                   今年の予算で埋まらない月があっても大丈夫。来年以降も少しずつ買い足しながら、1年かけて優待カレンダーを完成させていけます。
                 </p>
+              </div>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="予算の目安から選ぶ">
+                {BUDGET_CHOICES.map((man) => (
+                  <button
+                    key={man}
+                    type="button"
+                    aria-pressed={parsedManYen === man}
+                    onClick={() => {
+                      setInvestmentInput(String(man));
+                      setIsAnnualManuallyEdited(true);
+                      setMaxInvestment(man * 10000);
+                    }}
+                    className={cn(
+                      "min-h-11 rounded-full border px-4 text-sm transition-colors",
+                      parsedManYen === man ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted/50"
+                    )}
+                  >
+                    {man}万円
+                  </button>
+                ))}
               </div>
               <div
                 className={cn(
@@ -562,7 +640,7 @@ function OnboardingContent() {
                   />
                   <span className="shrink-0 text-sm font-medium text-muted-foreground">万円</span>
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground/70">半角数字のみ入力できます</p>
+                <p className="mt-1 text-[11px] text-muted-foreground/70">数字のみ入力できます(全角は自動で半角に変換)</p>
                 {isInvestmentValid && (
                   <p className="mt-1.5 text-xs text-muted-foreground">
                     = {formatInvestmentLabel(parsedManYen * 10000)}

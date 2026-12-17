@@ -1,5 +1,6 @@
 "use client";
 
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -39,8 +40,9 @@ export default function LifestylePage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground py-8 px-4">
-      <div className="mx-auto max-w-2xl space-y-8">
+    <div className="min-h-screen bg-background text-foreground">
+      <Breadcrumbs />
+      <div className="mx-auto max-w-2xl space-y-8 py-8 px-4">
         <header className="text-center space-y-1">
           <h1 className="text-2xl font-bold">あなたの生活を教えてください</h1>
           <p className="text-sm text-muted-foreground">
