@@ -1,3 +1,4 @@
+import { formatYieldPercent } from "@/lib/yield-display";
 import Link from "next/link";
 import type { Yutai } from "@/lib/yutai-data";
 import { isAnnualizedYutai } from "@/lib/yutai-data";
@@ -104,7 +105,7 @@ export function StockResultCard({
           ) : isAnnualizedYutai(yutai) ? (
             <p className="text-xs tabular-nums text-muted-foreground">
               年間 {yutai.annualValue.toLocaleString()}円相当 / 必要投資額 約
-              {yutai.approxInvestment.toLocaleString()}円 / 利回り {yutai.yieldPercent}%
+              {yutai.approxInvestment.toLocaleString()}円 / 利回り {formatYieldPercent(yutai)}
               {yutai.holdingRequirement ? ` / ${yutai.holdingRequirement}の継続保有が条件` : ""}
             </p>
           ) : (

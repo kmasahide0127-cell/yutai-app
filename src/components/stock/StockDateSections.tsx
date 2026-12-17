@@ -47,7 +47,7 @@ export function FirstReceiptSection({
         </h2>
         <FirstReceiptNote estimate={firstReceipt} yutai={yutai} />
         <p className="text-xs text-muted-foreground">
-          基準日の月末と権利付最終日(基準日の2営業日前)をもとにした概算で、祝日の並びは考慮していません。
+          基準日の月末と権利付最終日(基準日以前の最終営業日の2営業日前。東証の休業日を考慮)をもとにした概算です。
           優待の発送・付与時期は企業ごとに異なります。参考情報としてご利用ください。
         </p>
       </section>
@@ -89,7 +89,7 @@ export function ReceiptFlowSection({
         ))}
       </ol>
       <p className="text-xs text-muted-foreground leading-relaxed">
-        日付は今日を起点に、権利付最終日 = 基準日の2営業日前(土日のみ除外・祝日は考慮しない)として計算した概算です。
+        日付は今日を起点に、権利付最終日 = 基準日以前の最終営業日の2営業日前(東証の休業日を考慮。休業日データの対象期間外は土日のみ除外)として計算した概算です。
         仕組みは<Link href="/guide/record-date" className="text-primary underline">権利付最終日・権利落ち日と継続保有条件の仕組み</Link>、
         計算方法は<Link href="/method#first-receipt" className="text-primary underline">算出方法</Link>で説明しています。
       </p>
