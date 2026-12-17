@@ -1,12 +1,15 @@
 # STATUS(30行以内。作業の区切りで更新)
 
-更新: 2026-12-10
+更新: 2026-12-17
 
 ## 現状
 - 本番は Cloudflare Pages(yutai-match.com)。main への取り込みで自動デプロイされる想定
 - PR #27 `feat/articles`: データ分析記事12本(/articles)・About の編集方針・導線・広告タグの整理(銘柄ページ含む)。**マージ待ち(マージはしない)**
 - 記事の数値は src/lib/article-stats.ts がビルド時に YUTAI_LIST から計算する。本文に数値を直書きしない
-- フェーズ1 信頼性: PR は下記。family を3銘柄に限定・利回り0%表示を修正・権利付最終日を東証休業日対応(data/jpx-holidays.json)
+
+## 改善計画(フェーズ0〜5、各フェーズ別PR・マージしない)
+- フェーズ0 測定: PR #28(docs/audit-2026-12-15.md)。マージ済み
+- フェーズ1 信頼性: PR #29。family を3銘柄に限定・利回り0%表示を修正・権利付最終日を東証休業日対応(data/jpx-holidays.json)
 
 ## 次の一手
 1. PR #27 の CI を確認してマージ
