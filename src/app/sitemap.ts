@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next";
-import { YUTAI_LIST, hasActiveYutai, isAbolishedYutai } from "@/lib/yutai-data";
+import { DATA_LAST_UPDATED, YUTAI_LIST, hasActiveYutai, isAbolishedYutai } from "@/lib/yutai-data";
 import { EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
+import { allLandingPages } from "@/lib/landing-data";
 import { ARTICLES } from "@/lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -58,7 +59,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...corePages, ...guidePages, ...articlePages, ...expensePages, ...stockPages];
+  // 着地ページ(掲載データから生成)。確認元のない銘柄を含むページは noindex のため載せない。lastmod はデータ更新日
+  const landingPages: MetadataRoute.Sitemap = allLandingPages()
+    .filter((p) => !p.hasUnsourced)
+    .map((p) => ({
+      url: `${baseUrl}${p.path}`,
+      lastModified: new Date(DATA_LAST_UPDATED),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    }));
+
+  return [...corePages, ...guidePages, ...articlePages, ...expensePages, ...landingPages, ...stockPages];
 }
 
 // output: "export"(Cloudflare Pages 向け静的書き出し)ではメタデータルートの静的指定が必須

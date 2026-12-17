@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
+import { LandingLinks } from "@/components/landing/LandingLinks";
+import { calendarMonths } from "@/lib/landing-data";
 import { AppHeader } from "@/components/AppHeader";
 import { StocksListFromQuery, StocksListView } from "@/components/stocks/StocksListView";
 
@@ -21,6 +23,9 @@ export default function StocksListPage() {
       <Suspense fallback={<StocksListView query={{ category: null, expense: null, month: null }} />}>
         <StocksListFromQuery />
       </Suspense>
+      <div className="mx-auto max-w-2xl px-4 pb-8">
+        <LandingLinks calendarSlugs={calendarMonths().map((m) => `${m.year}-${String(m.month).padStart(2, "0")}`)} />
+      </div>
     </div>
   );
 }
