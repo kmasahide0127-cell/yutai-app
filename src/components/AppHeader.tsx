@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/stocks", label: "銘柄一覧" },
   { href: "/articles", label: "記事" },
   { href: "/guide", label: "ガイド" },
+  { href: "/my", label: "マイ優待" },
 ] as const;
 
 /**
@@ -24,13 +25,13 @@ export function AppHeader() {
   return (
     <>
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-sm safe-top">
-      <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3 safe-left safe-right">
+      <div className="relative mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 safe-left safe-right">
         <Link href="/" className="relative flex h-10 shrink-0 items-center gap-2 before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-['']">
           <span className="text-xl">🎁</span>
           <span className="font-bold">優待マッチ</span>
         </Link>
 
-        <nav className="hidden items-center gap-3 md:flex" aria-label="メインナビゲーション">
+        <nav className="hidden items-center gap-4 lg:flex" aria-label="メインナビゲーション">
           {NAV_ITEMS.map(({ href, label }) => (
             <NavLink
               key={href}
@@ -42,7 +43,7 @@ export function AppHeader() {
           ))}
         </nav>
 
-        <details className="group md:hidden">
+        <details className="group lg:hidden">
           <summary
             className="flex h-10 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground hover:bg-muted/50 [&::-webkit-details-marker]:hidden"
             aria-label="メニューを開く"

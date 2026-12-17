@@ -34,6 +34,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   types: "優待の種類",
   calendar: "権利付最終日カレンダー",
   brands: "ブランド",
+  my: "マイ優待",
 };
 
 function labelOf(parent: string | undefined, segment: string): string {

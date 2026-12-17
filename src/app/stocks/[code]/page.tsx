@@ -22,6 +22,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import AffiliateBanner from "@/components/AffiliateBanner";
 import { ogImageFor } from "@/lib/seo";
+import { MyYutaiButtons } from "@/components/my/MyYutaiButtons";
 import { calendarMonths } from "@/lib/landing-data";
 import { budgetBandOf } from "@/lib/budget-bands";
 import { benefitKindOf } from "@/lib/article-stats";
@@ -304,6 +305,8 @@ export default async function StockDetailPage({
             </div>
           </section>
         )}
+
+        {!abolished && <MyYutaiButtons code={yutai.code} />}
 
         {/* 取得可能最短日: 今から買った場合に初回の優待を受け取れる見込み時期 */}
         <FirstReceiptSection yutai={yutai} initialEstimate={firstReceipt} holdingNotice={holdingNotice} />

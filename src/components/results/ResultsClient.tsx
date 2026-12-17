@@ -28,6 +28,7 @@ import {
 } from "@/lib/matching";
 import type { VehicleType } from "@/store/onboarding-store";
 import { useDismissedStore } from "@/store/dismissed-store";
+import { useMyYutaiStore } from "@/store/my-yutai-store";
 import { YUTAI_LIST, DATA_LAST_UPDATED, isVerifiedYutai, type Yutai } from "@/lib/yutai-data";
 
 const ALL_PREFERENCE_TAGS_FLAT = Object.values(PREFERENCE_TAGS).flat();
@@ -166,7 +167,15 @@ export function ResultsClient({
   const [budget, setBudget] = useState(investmentLimit);
 
   // 保有株
-  const [heldYutai, setHeldYutai] = useState<Yutai[]>([]);
+  // 保有株はマイ優待(localStorage)と共有する。診断をやり直しても保有の入力が消えないようにする
+  const heldCodes = useMyYutaiStore((s) => s.held);
+  const setHeldCodes = useMyYutaiStore((s) => s.setHeld);
+  const toggleHeldCode = useMyYutaiStore((s) => s.toggleHeld);
+  const heldYutai = useMemo(
+    () => heldCodes.map((c) => YUTAI_LIST.find((y) => y.code === c)).filter((y): y is Yutai => !!y),
+    [heldCodes]
+  );
+  const setHeldYutai = (list: Yutai[]) => setHeldCodes(list.map((y) => y.code));
 
   // サマリーが sticky で画面上部に張り付いたかどうか(張り付いたらコンパクト表示にする)
   const summarySentinelRef = useRef<HTMLDivElement>(null);
@@ -196,12 +205,7 @@ export function ResultsClient({
     return map;
   }, [heldYutai]);
 
-  const toggleHeld = (yutai: Yutai) => {
-    setHeldYutai((prev) => {
-      const isHeld = prev.some((h) => h.code === yutai.code);
-      return isHeld ? prev.filter((h) => h.code !== yutai.code) : [...prev, yutai];
-    });
-  };
+  const toggleHeld = (yutai: Yutai) => toggleHeldCode(yutai.code);
 
   // 予算・保有株変更のたびにカレンダーを再計算(confirmed累積制約 + ghost候補)
   const cal = useMemo(
