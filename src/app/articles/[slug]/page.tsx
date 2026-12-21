@@ -13,6 +13,7 @@ import {
   BenefitTypesBody, AbolishedChangesBody, LivingCostCoverageBody, VerificationStatusBody,
 } from "@/components/articles/bodies-c";
 import { DataCorrectionsBody } from "@/components/articles/bodies-d";
+import { ReadingChangesBody, HoldingFirstReceiptBody } from "@/components/articles/bodies-e";
 
 const BODIES: Record<string, () => React.JSX.Element> = {
   "yield-distribution": YieldDistributionBody,
@@ -28,6 +29,8 @@ const BODIES: Record<string, () => React.JSX.Element> = {
   "living-cost-coverage": LivingCostCoverageBody,
   "verification-status": VerificationStatusBody,
   "data-corrections": DataCorrectionsBody,
+  "reading-changes": ReadingChangesBody,
+  "holding-first-receipt": HoldingFirstReceiptBody,
 };
 
 export const dynamicParams = false;

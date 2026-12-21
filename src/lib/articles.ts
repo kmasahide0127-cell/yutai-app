@@ -112,6 +112,21 @@ export const DRAFT_ARTICLES: ArticleMeta[] = [
     updated: "2026-12-21",
     source: "changelog",
   },
+  {
+    slug: "reading-changes",
+    title: "新設・変更・廃止された優待の見方 — 更新履歴の記録から",
+    description: "当サイトの更新履歴に記録した優待の新設・変更・廃止・上場廃止を種類ごとに見ながら、知らせを読むときに確かめたい点(始まる時期・株式分割・最後の権利月)を整理します。",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    source: "changelog",
+  },
+  {
+    slug: "holding-first-receipt",
+    title: "継続保有条件で初回受取が遅れる仕組み",
+    description: "「1年以上保有」などの条件がある優待は、株主名簿への連続記録の回数で判定されます。当サイトの初回受取見込みの数え方に沿って、条件で受取時期がどれだけ変わるかを例で示します。",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+  },
 ];
 
 export function isDraftArticle(slug: string): boolean {
