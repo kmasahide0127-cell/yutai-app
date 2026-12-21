@@ -7,6 +7,7 @@ import { YUTAI_LIST } from "@/lib/yutai-data";
 import { searchProducts, type BrandResolution } from "@/lib/product-search";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { BRAND_DATA_LAST_UPDATED } from "@/lib/brand-data";
+import { BRAND_PAGE_SLUGS } from "@/lib/landing-slugs";
 import { ProductSearchForm } from "@/components/search/ProductSearchForm";
 import { ModeTabs } from "@/components/search/ModeTabs";
 import {
@@ -213,6 +214,27 @@ export function SearchView({ rawQuery, guide }: { rawQuery: string; guide: React
             </div>
           </section>
         )}
+
+        {/* ── ブランド別一覧(/brands)のセクションへの導線。検索語・ヒットしたブランド・銘柄の関連ブランドから ── */}
+        {result && (() => {
+          const hits = BRAND_PAGE_SLUGS.filter(
+            (b) =>
+              result.normalizedQuery.includes(b.brand.toLowerCase()) ||
+              result.brandResolutions.some((r) => r.brand.brandName === b.brand) ||
+              result.stockMatches.some((m) => m.yutai.brands.includes(b.brand)),
+          );
+          return hits.length > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              ブランド別の一覧:{" "}
+              {hits.map((b, i) => (
+                <span key={b.slug}>
+                  {i > 0 && "・"}
+                  <Link prefetch={false} href={`/brands#${b.slug}`} className="text-primary underline">{b.brand}</Link>
+                </span>
+              ))}
+            </p>
+          ) : null;
+        })()}
 
         {result && result.hasAnyResult && (
           <section className="space-y-1 rounded-lg bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">

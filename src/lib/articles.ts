@@ -10,6 +10,8 @@ export type ArticleMeta = {
   description: string;
   published: string;
   updated: string;
+  /** 本文の出典。既定は掲載データの集計("data")。"changelog" は更新履歴の記録を紹介する記事 */
+  source?: "data" | "changelog";
 };
 
 export const ARTICLES: ArticleMeta[] = [
@@ -99,8 +101,25 @@ export const ARTICLES: ArticleMeta[] = [
   },
 ];
 
+// 公開前の下書き。運営者が読んでから ARTICLES に移す。下書きの間は noindex・sitemap 非掲載・一覧/ナビ/関連記事に出さない
+// (ARTICLES を使う箇所はすべて下書きを含まない。URLを直接開いたときだけ表示される)
+export const DRAFT_ARTICLES: ArticleMeta[] = [
+  {
+    slug: "data-corrections",
+    title: "優待データを確認して見つけた誤りの記録",
+    description: "当サイトが掲載データを公式資料と照合して見つけた誤りのうち、型の違う7件について、何が誤りだったか・どう直したか・根拠を更新履歴の記録から紹介します。",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    source: "changelog",
+  },
+];
+
+export function isDraftArticle(slug: string): boolean {
+  return DRAFT_ARTICLES.some((x) => x.slug === slug);
+}
+
 export function getArticle(slug: string): ArticleMeta {
-  const a = ARTICLES.find((x) => x.slug === slug);
+  const a = ARTICLES.find((x) => x.slug === slug) ?? DRAFT_ARTICLES.find((x) => x.slug === slug);
   if (!a) throw new Error(`unknown article: ${slug}`);
   return a;
 }

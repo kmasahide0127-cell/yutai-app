@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allLandingPages } from "../landing-data";
+import { allLandingPages, buildBrandPages, BRAND_PAGE_MIN_STOCKS } from "../landing-data";
+import { BRAND_PAGE_SLUGS } from "../landing-slugs";
 
 describe("着地ページ", () => {
   const pages = allLandingPages(new Date(2026, 11, 15));
@@ -21,6 +22,18 @@ describe("着地ページ", () => {
       expect(p.sentences.length, p.path).toBeGreaterThanOrEqual(3);
       expect(p.stocks.length, p.path).toBeGreaterThan(0);
     }
+  });
+  it("ブランドは個別URLを持たない(全ブランドが10銘柄未満。10以上になったら個別ページを戻す)", () => {
+    expect(pages.some((p) => p.kind === "brands")).toBe(false);
+    for (const b of buildBrandPages()) {
+      expect(b.stocks.length, b.slug).toBeLessThan(BRAND_PAGE_MIN_STOCKS);
+      expect(b.path).toBe(`/brands#${b.slug}`);
+    }
+  });
+  it("旧ブランドURLはすべて _redirects で /brands#slug へ301", async () => {
+    const { readFileSync } = await import("node:fs");
+    const r = readFileSync("public/_redirects", "utf8");
+    for (const b of BRAND_PAGE_SLUGS) expect(r, b.slug).toContain(`/brands/${b.slug} /brands#${b.slug} 301`);
   });
   it("カレンダーは今月を含む6か月", () => {
     expect(pages.filter((p) => p.kind === "calendar").map((p) => p.slug)).toEqual([

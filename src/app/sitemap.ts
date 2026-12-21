@@ -3,7 +3,7 @@ import { DATA_LAST_UPDATED, YUTAI_LIST, hasActiveYutai, isAbolishedYutai } from 
 import { EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
-import { allLandingPages } from "@/lib/landing-data";
+import { allLandingPages, buildBrandPages } from "@/lib/landing-data";
 import { ARTICLES } from "@/lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -69,6 +69,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     }));
+
+  // ブランド別は /brands の1ページ(個別URLは301で統合済み)。noindex 条件は着地ページと同じ
+  if (!buildBrandPages().some((b) => b.hasUnsourced)) {
+    landingPages.push({ url: `${baseUrl}/brands`, lastModified: new Date(DATA_LAST_UPDATED), changeFrequency: "weekly", priority: 0.6 });
+  }
 
   return [...corePages, ...guidePages, ...articlePages, ...expensePages, ...landingPages, ...stockPages];
 }

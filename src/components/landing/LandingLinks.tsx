@@ -29,7 +29,7 @@ export function LandingLinks({ calendarSlugs }: { calendarSlugs: string[] }) {
       {group("必要投資額", BUDGET_BANDS.filter((b) => b.key !== "over").map((b) => ({ href: `/budget/${b.key}`, label: b.label })))}
       {group("優待の種類", BENEFIT_KINDS.map((k) => ({ href: `/types/${k.key}`, label: KIND_SHORT[k.key] ?? k.label })))}
       {group("権利付最終日カレンダー", calendarSlugs.map((s) => ({ href: `/calendar/${s}`, label: `${s.slice(0, 4)}年${Number(s.slice(5))}月` })))}
-      {group("ブランド", BRAND_PAGE_SLUGS.map((b) => ({ href: `/brands/${b.slug}`, label: b.brand })))}
+      {group("ブランド", BRAND_PAGE_SLUGS.map((b) => ({ href: `/brands#${b.slug}`, label: b.brand })))}
     </section>
   );
 }

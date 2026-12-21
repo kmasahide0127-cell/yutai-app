@@ -15,8 +15,6 @@ const FOOTER_GROUPS = [
       { href: "/experiences", label: "体験から探す" },
       { href: "/stocks", label: "銘柄一覧" },
       { href: "/my", label: "マイ優待(保有・候補)" },
-      { href: "/model-cases", label: "診断のモデルケース" },
-      { href: "/lifestyle", label: "ブランド・タグから診断" },
     ],
   },
   {
