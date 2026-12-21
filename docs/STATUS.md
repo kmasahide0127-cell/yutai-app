@@ -5,7 +5,6 @@
 ## 現状
 - 本番は Cloudflare Pages(yutai-match.com)。main への取り込みで自動デプロイされる想定
 - フェーズ0〜6(PR #28・#36〜#39・#41)は main にマージ済み。フェーズ5(Cloudflare Web Analytics の追記)は未実施
-- 記事の数値は src/lib/article-stats.ts がビルド時に YUTAI_LIST から計算する。本文に数値を直書きしない
 
 ## AdSense「Low value content」対策(ブランチ content/low-value-fix、PR作成済み・マージしない)
 - ブランド個別ページ10件(全て10銘柄未満)を /brands の1ページに統合。旧URLは public/_redirects で /brands#slug へ301
