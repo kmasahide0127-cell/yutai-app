@@ -4,6 +4,7 @@ import { EXPENSE_CATEGORY_SLUGS } from "@/lib/matching";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/lib/guides";
 import { allLandingPages, buildBrandPages } from "@/lib/landing-data";
+import { editorialOf } from "@/lib/editorials";
 import { ARTICLES } from "@/lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -36,12 +37,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  // 廃止銘柄の詳細ページは本文が短く noindex にしているため sitemap に載せない(src/app/stocks/[code]/page.tsx)
+  // 銘柄ページは手書き解説(editorial)がある実施中の銘柄だけ載せる。解説のない銘柄・廃止銘柄は noindex
+  // (src/app/stocks/[code]/page.tsx)
   const stockPages: MetadataRoute.Sitemap = YUTAI_LIST
-    .filter((y) => hasActiveYutai(y) && !isAbolishedYutai(y))
+    .filter((y) => hasActiveYutai(y) && !isAbolishedYutai(y) && editorialOf(y.code))
     .map((yutai) => ({
       url: `${baseUrl}/stocks/${yutai.code}`,
-      lastModified: new Date(yutai.priceUpdatedAt ?? yutai.lastVerified ?? DATA_LAST_UPDATED),
+      lastModified: new Date([yutai.priceUpdatedAt ?? yutai.lastVerified ?? DATA_LAST_UPDATED, editorialOf(yutai.code)?.updated ?? ""].sort().at(-1)!),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     }));

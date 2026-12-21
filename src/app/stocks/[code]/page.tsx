@@ -1,4 +1,5 @@
 import { BRAND_PAGE_SLUGS } from "@/lib/landing-slugs";
+import { editorialOf } from "@/lib/editorials";
 import { formatYieldPercent } from "@/lib/yield-display";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -81,9 +82,10 @@ export async function generateMetadata({
       : `${yutai.name}(${yutai.code}) 株主優待`,
     description,
     alternates: { canonical: `/stocks/${yutai.code}` },
-    // 廃止銘柄のページは「廃止された事実」だけの短い内容で、検索に出す価値が低いため noindex にする
-    // (ページ自体は残し、他のページからのリンクは辿れる。sitemap からも外している)
-    ...(abolished ? { robots: { index: false, follow: true } } : {}),
+    // index 対象は手書き解説(editorial)がある実施中の銘柄だけ。解説のない銘柄は掲載データからの自動文だけで
+    // 銘柄ごとの違いが数字に限られるため noindex,follow にする(ページは残し、利用者には今まで通り見える。sitemap からも外す)。
+    // 廃止銘柄も「廃止された事実」だけの短い内容のため noindex
+    ...(abolished || !editorialOf(yutai.code) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `${yutai.name}(${yutai.code}) - 株主優待情報 | 優待マッチ`,
       description,
@@ -142,6 +144,9 @@ export default async function StockDetailPage({
   const relatedYutai = getRelatedYutai(yutai, YUTAI_LIST);
   const calendarPosition = abolished ? null : describeCalendarPosition(yutai, YUTAI_LIST);
   const commentary = buildStockCommentary(yutai, YUTAI_LIST);
+  // 手書き解説。ある銘柄では解説を主役にし、自動文は先頭の1段落だけの補足にする
+  const editorial = abolished ? undefined : editorialOf(yutai.code);
+  const commentaryParagraphs = editorial ? commentary.paragraphs.slice(0, 1) : commentary.paragraphs;
   const shareTiers = buildShareTiers(yutai);
   const receiptFlow = buildReceiptFlow(yutai);
   const usageForms = buildUsageForms(yutai);
@@ -173,7 +178,8 @@ export default async function StockDetailPage({
       url: siteConfig.url,
     },
     datePublished: yutai.lastVerified,
-    dateModified: yutai.lastVerified,
+    // 手書き解説を書いた・直した銘柄は解説の日付(内容を変えたページだけ更新する)
+    dateModified: [yutai.lastVerified, editorialOf(yutai.code)?.updated ?? ""].sort().at(-1),
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${siteConfig.url}/stocks/${yutai.code}`,
@@ -409,12 +415,35 @@ export default async function StockDetailPage({
           </section>
         )}
 
-        {/* 銘柄固有の解説(掲載データから文章化。数値・バッジだけのページにしないため) */}
+        {/* 手書き解説(掲載データの事実だけで、どんな人に向くか・注意点を書いたもの) */}
+        {editorial && (
+          <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-labelledby="editorial-heading">
+            <h2 id="editorial-heading" className="text-base font-bold">この優待の解説</h2>
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold">どんな人に向くか</h3>
+              <p className="text-sm leading-relaxed">{editorial.fit.join("")}</p>
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold">注意点</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed">
+                {editorial.cautions.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              掲載データと<Link href="/changelog" className="underline">更新履歴</Link>の記録をもとに運営者が書いた解説です({editorial.updated})。
+              売買を勧めるものではありません。
+            </p>
+          </section>
+        )}
+
+        {/* 銘柄固有の解説(掲載データから文章化。数値・バッジだけのページにしないため)。手書き解説がある銘柄では短い補足 */}
         <section className="space-y-4" aria-labelledby="commentary-heading">
           <h2 id="commentary-heading" className="text-base font-bold">
-            {abolished ? "この銘柄の優待の記録" : "この銘柄の優待のポイント"}
+            {abolished ? "この銘柄の優待の記録" : editorial ? "データから見た補足" : "この銘柄の優待のポイント"}
           </h2>
-          {commentary.paragraphs.map((p) => (
+          {commentaryParagraphs.map((p) => (
             <div key={p.heading} className="space-y-1">
               <h3 className="text-sm font-semibold">{p.heading}</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">{p.sentences.join("")}</p>

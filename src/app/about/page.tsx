@@ -7,6 +7,7 @@ import { DATA_LAST_UPDATED, DATA_STATS, YUTAI_LIST, hasActiveYutai } from "@/lib
 import { CHANGELOG } from "@/lib/changelog-data";
 import { GUIDES } from "@/lib/guides";
 import { ARTICLES } from "@/lib/articles";
+import { OPERATOR_PROFILE, OPERATOR_PROFILE_LABELS } from "@/config/operator";
 
 function formatDate(dateStr: string): string {
   const [y, m, d] = dateStr.split("-");
@@ -82,6 +83,23 @@ export default function AboutPage() {
             他にはない独自性です。
           </p>
         </section>
+
+        {/* 運営者プロフィール(運営者が src/config/operator.ts に書く。空の項目・空の欄は表示しない) */}
+        {Object.values(OPERATOR_PROFILE).some((v) => v.trim() !== "") && (
+          <section className="space-y-3 text-sm leading-relaxed" aria-labelledby="operator-profile-heading">
+            <h2 id="operator-profile-heading" className="font-bold text-base text-foreground">運営者プロフィール</h2>
+            <dl className="space-y-2 text-muted-foreground">
+              {(Object.keys(OPERATOR_PROFILE) as Array<keyof typeof OPERATOR_PROFILE>)
+                .filter((k) => OPERATOR_PROFILE[k].trim() !== "")
+                .map((k) => (
+                  <div key={k}>
+                    <dt className="font-medium text-foreground">{OPERATOR_PROFILE_LABELS[k]}</dt>
+                    <dd className="whitespace-pre-line">{OPERATOR_PROFILE[k]}</dd>
+                  </div>
+                ))}
+            </dl>
+          </section>
+        )}
 
         {/* 運営者情報 */}
         <section className="space-y-3 text-sm leading-relaxed">
