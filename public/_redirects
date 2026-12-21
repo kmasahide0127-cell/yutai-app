@@ -1,0 +1,21 @@
+# ブランド個別ページ(10銘柄未満)は /brands の1ページに統合した。旧URLはセクションへ301(末尾スラッシュ付きも)
+/brands/quo-card /brands#quo-card 301
+/brands/quo-card/ /brands#quo-card 301
+/brands/digital-gift /brands#digital-gift 301
+/brands/digital-gift/ /brands#digital-gift 301
+/brands/paypay /brands#paypay 301
+/brands/paypay/ /brands#paypay 301
+/brands/yahoo-shopping /brands#yahoo-shopping 301
+/brands/yahoo-shopping/ /brands#yahoo-shopping 301
+/brands/kappa-sushi /brands#kappa-sushi 301
+/brands/kappa-sushi/ /brands#kappa-sushi 301
+/brands/steak-miya /brands#steak-miya 301
+/brands/steak-miya/ /brands#steak-miya 301
+/brands/karubi-taisho /brands#karubi-taisho 301
+/brands/karubi-taisho/ /brands#karubi-taisho 301
+/brands/shinkansen /brands#shinkansen 301
+/brands/shinkansen/ /brands#shinkansen 301
+/brands/aeon /brands#aeon 301
+/brands/aeon/ /brands#aeon 301
+/brands/maxvalu /brands#maxvalu 301
+/brands/maxvalu/ /brands#maxvalu 301

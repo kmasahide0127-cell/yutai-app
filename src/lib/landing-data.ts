@@ -139,7 +139,10 @@ export function buildTypePages(): LandingPage[] {
 }
 
 // ── ブランド(既に診断・検索で出している brands の関係のみ。銘柄が2つ以上あるブランドの上位) ──
-
+// 掲載銘柄が BRAND_PAGE_MIN_STOCKS 未満のブランドは個別ページにせず、/brands の1ページに見出し付きで並べる
+// (個別ページは本文が短く内容も似通うため。旧URL /brands/[slug] は public/_redirects で /brands#slug へ301)。
+// 現在は全ブランドが10銘柄未満のため個別ページのルートは置いていない。10銘柄以上になったらテストが知らせる
+export const BRAND_PAGE_MIN_STOCKS = 10;
 
 export function buildBrandPages(): LandingPage[] {
   return BRAND_PAGE_SLUGS.flatMap(({ slug, brand }) => {
@@ -148,7 +151,7 @@ export function buildBrandPages(): LandingPage[] {
     const sentences = describeList(list, `「${brand}」に関係する銘柄`);
     if (sentences.length < 3) return [];
     return [{
-      kind: "brands" as const, slug, path: `/brands/${slug}`,
+      kind: "brands" as const, slug, path: `/brands#${slug}`,
       title: `${brand}に関係する株主優待一覧｜権利確定月と必要投資額`,
       description: fitDescription(`${brand}に関係する株主優待は掲載データで${list.length}銘柄。診断・商品名検索で対応づけている銘柄だけを、年間価値の高い順に並べています。`),
       h1: `${brand}に関係する株主優待`, navLabel: brand,
@@ -191,6 +194,7 @@ export function buildCalendarPages(today: Date = new Date()): LandingPage[] {
   });
 }
 
+/** 個別URLを持つ着地ページ(sitemap・OGP画像の対象)。ブランドは /brands の1ページにまとめたため含めない */
 export function allLandingPages(today: Date = new Date()): LandingPage[] {
-  return [...buildMonthPages(), ...buildBudgetPages(), ...buildTypePages(), ...buildCalendarPages(today), ...buildBrandPages()];
+  return [...buildMonthPages(), ...buildBudgetPages(), ...buildTypePages(), ...buildCalendarPages(today)];
 }

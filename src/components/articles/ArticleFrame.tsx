@@ -41,8 +41,15 @@ export function ArticleFrame({ slug, children }: { slug: string; children: React
           <h1 className="text-2xl font-bold leading-snug">{a.title}</h1>
           <p className="text-sm leading-relaxed text-muted-foreground">{a.description}</p>
           <p className="text-xs text-muted-foreground">
-            公開: {formatDate(a.published)} / 更新: {formatDate(a.updated)} / 集計対象は優待実施中の{DATA_STATS.active}銘柄を含む
-            掲載データ(データ基準日 {formatDate(DATA_LAST_UPDATED)})。数値はビルド時に掲載データから計算しています。
+            公開: {formatDate(a.published)} / 更新: {formatDate(a.updated)} /{" "}
+            {a.source === "changelog" ? (
+              <>事例は当サイトの<Link href="/changelog" className="underline">更新履歴</Link>に記録した内容から選んでいます。</>
+            ) : (
+              <>
+                集計対象は優待実施中の{DATA_STATS.active}銘柄を含む
+                掲載データ(データ基準日 {formatDate(DATA_LAST_UPDATED)})。数値はビルド時に掲載データから計算しています。
+              </>
+            )}
           </p>
         </header>
 
@@ -64,8 +71,8 @@ export function ArticleFrame({ slug, children }: { slug: string; children: React
 
         <section className="space-y-1 border-t border-border pt-4 text-xs text-muted-foreground">
           <p>
-            ※ 本記事は掲載データの集計結果を示す情報提供であり、特定の銘柄の売買を勧めるものではありません。
-            記事中の銘柄は集計の例として挙げたもので、並びは証券コード順です。投資判断はご自身の責任でお願いします(<Link href="/terms" className="underline">利用規約</Link>)。
+            ※ 本記事は{a.source === "changelog" ? "当サイトの更新履歴の記録を紹介する" : "掲載データの集計結果を示す"}情報提供であり、特定の銘柄の売買を勧めるものではありません。
+            {a.source === "changelog" ? "記事中の銘柄は誤りの事例として挙げたものです。" : "記事中の銘柄は集計の例として挙げたもので、並びは証券コード順です。"}投資判断はご自身の責任でお願いします(<Link href="/terms" className="underline">利用規約</Link>)。
           </p>
           <p>※ 優待の内容は変更・廃止されることがあります。最新の内容は各企業のIRページで確認してください。</p>
         </section>

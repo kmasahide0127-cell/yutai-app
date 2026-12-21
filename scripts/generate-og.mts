@@ -47,6 +47,7 @@ const cards: Card[] = [
   { key: "articles", title: "データ分析記事", sub: "掲載データを集計して整理" },
   { key: "guide", title: "株主優待のガイド", sub: "始め方・権利付最終日・継続保有条件" },
   { key: "expense", title: "出費カテゴリから探す", sub: "生活費に使える株主優待の候補" },
+  { key: ogKeyFromPath("/brands"), title: "ブランド別の株主優待", sub: "QUOカード・PayPay・新幹線など" },
 ];
 for (const a of ARTICLES) cards.push({ key: ogKeyFromPath(`/articles/${a.slug}`), title: a.title, sub: "データ分析記事" });
 for (const g of GUIDES) cards.push({ key: ogKeyFromPath(`/guide/${g.slug}`), title: g.title, sub: "ガイド" });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/lib/seo";
-import { ARTICLES } from "@/lib/articles";
+import { ARTICLES, DRAFT_ARTICLES, isDraftArticle } from "@/lib/articles";
 import { ArticleFrame } from "@/components/articles/ArticleFrame";
 import {
   YieldDistributionBody, YieldByExpenseBody, InvestmentBandsBody, MinimumSharesBody,
@@ -12,6 +12,7 @@ import {
 import {
   BenefitTypesBody, AbolishedChangesBody, LivingCostCoverageBody, VerificationStatusBody,
 } from "@/components/articles/bodies-c";
+import { DataCorrectionsBody } from "@/components/articles/bodies-d";
 
 const BODIES: Record<string, () => React.JSX.Element> = {
   "yield-distribution": YieldDistributionBody,
@@ -26,19 +27,21 @@ const BODIES: Record<string, () => React.JSX.Element> = {
   "abolished-and-changes": AbolishedChangesBody,
   "living-cost-coverage": LivingCostCoverageBody,
   "verification-status": VerificationStatusBody,
+  "data-corrections": DataCorrectionsBody,
 };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return ARTICLES.map((a) => ({ slug: a.slug }));
+  return [...ARTICLES, ...DRAFT_ARTICLES].map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const a = ARTICLES.find((x) => x.slug === slug);
+  const a = [...ARTICLES, ...DRAFT_ARTICLES].find((x) => x.slug === slug);
   if (!a) return {};
-  return buildPageMetadata({ title: a.title, description: a.description, path: `/articles/${slug}` });
+  // 下書きは公開前の確認用。検索エンジンに載せない
+  return buildPageMetadata({ title: a.title, description: a.description, path: `/articles/${slug}`, noindex: isDraftArticle(slug) });
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {

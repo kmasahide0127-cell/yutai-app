@@ -132,7 +132,6 @@ export default function Home() {
           </p>
           <p className="text-xs text-muted-foreground">
             掲載データから自動で計算した例です。結果は入力内容によって変わります(参考情報)。
-            <Link href="/model-cases" className="ml-1 text-primary underline">ほかの例を見る</Link>
           </p>
         </div>
 

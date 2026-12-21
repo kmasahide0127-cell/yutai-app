@@ -1,3 +1,4 @@
+import { BRAND_PAGE_SLUGS } from "@/lib/landing-slugs";
 import { formatYieldPercent } from "@/lib/yield-display";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -120,6 +121,8 @@ export default async function StockDetailPage({
   const abolished = isAbolished(yutai);
   const delisted = abolished && yutai.abolishedKind === "delisted";
   if (!hasActiveYutai(yutai) && !abolished) notFound();
+  // /brands にセクションがあるブランド(10銘柄未満のブランドは /brands の1ページにまとめている)
+  const brandSections = BRAND_PAGE_SLUGS.filter((b) => yutai.brands.includes(b.brand));
   const annualized = isAnnualizedYutai(yutai);
   const oneTimeText = formatOneTimeBenefits(yutai);
   const holdingNotice = getHoldingRequirementNotice(yutai);
@@ -478,6 +481,17 @@ export default async function StockDetailPage({
                 </Link>
               ))}
             </div>
+            {brandSections.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                ブランド別の一覧:{" "}
+                {brandSections.map((b, i) => (
+                  <span key={b.slug}>
+                    {i > 0 && "・"}
+                    <Link prefetch={false} href={`/brands#${b.slug}`} className="text-primary underline">{b.brand}</Link>
+                  </span>
+                ))}
+              </p>
+            )}
           </section>
         )}
 
