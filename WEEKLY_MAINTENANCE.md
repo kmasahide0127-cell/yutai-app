@@ -30,6 +30,8 @@
    - 株式分割・併合があった銘柄は、分割後の必要株数(`minShares`)と優待の対象株数を
      適時開示で確認してから、分割後の株価で再計算する。`update_stock_prices` は
      `lastVerified` より後の分割・併合を検出すると株価を据え置いてPR本文で報告する
+   - 必要投資額が前回の2倍以上・半分以下になる銘柄は据え置かれる。分割・併合と分割後の対象株数を
+     適時開示で確認したら `scripts/data/confirmed_splits.json` に登録する(テスト: `cd scripts && python -m unittest discover -s tests`)
    - `priceAutoUpdate: false` の銘柄(名証単独上場のJBイレブン 3066 など)はスクリプトの対象外。
      株価を手動で確認し、`approxInvestment`・`yieldPercent` と、その株価の日付を `priceUpdatedAt` に入れる
 4. 優待制度に変更があった銘柄は、`description`・`annualValue`・`rightsMonths` 等を

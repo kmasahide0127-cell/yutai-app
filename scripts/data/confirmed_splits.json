@@ -1,0 +1,21 @@
+{
+  "_note": "適時開示で分割・併合と分割後の優待の対象株数を確認した銘柄だけを登録する。exDate は権利落ち日(株価が分割後の水準になる最初の営業日)。ratio は1株が何株になるか。",
+  "9104": {
+    "ratio": 3,
+    "exDate": "2026-12-29",
+    "effectiveDate": "2027-01-01",
+    "minSharesBefore": 100,
+    "minSharesAfter": 300,
+    "sourceUrl": "https://www2.jpx.co.jp/disc/91040/140120261104564861.pdf",
+    "confirmedAt": "2026-12-25"
+  },
+  "3490": {
+    "ratio": 3,
+    "exDate": "2026-12-29",
+    "effectiveDate": "2027-01-01",
+    "minSharesBefore": 100,
+    "minSharesAfter": 100,
+    "sourceUrl": "https://www2.jpx.co.jp/disc/34900/140120261118582808.pdf",
+    "confirmedAt": "2026-12-25"
+  }
+}

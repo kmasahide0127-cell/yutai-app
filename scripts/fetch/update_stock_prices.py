@@ -4,8 +4,8 @@ approxInvestment・yieldPercent・priceUpdatedAt を更新するスクリプト�
 J-Quants無料プランは84日遅延があり「現在の株価」取得には不向きなため、
 ここでは yfinance を使う(CLAUDE.md記載のPythonバッチ方針に準拠)。
 
-このスクリプトは金額の桁が大きく変わるような「上場廃止」「証券コードの
-誤り」等の判断は行わない(人間によるレビューが必要なため)。取得に失敗
+このスクリプトは「上場廃止」「証券コードの誤り」等の判断は行わない
+(人間によるレビューが必要なため)。取得に失敗
 した銘柄は変更せずそのまま残し、失敗一覧を出力するだけに留める。
 
 重要: lastVerified(優待「内容」を一次情報で確認した日)は絶対に書き
@@ -29,6 +29,11 @@ J-Quants無料プランは84日遅延があり「現在の株価」取得には�
   再計算してはならない(2026-11-11 に8月時点のキャッシュで全銘柄を再計算し、
   分割済み銘柄の必要投資額を誤った)。
 
+2倍・半分の保護(2026-12-25 追加、price_guard.py):
+  必要投資額が前回の2倍以上・半分以下になる銘柄は、scripts/data/confirmed_splits.json
+  に登録した適時開示の分割・併合で説明できない限り、投資額・利回り・priceUpdatedAt を
+  更新せず一覧に出力する。
+
 使用例:
     python -m fetch.update_stock_prices
 """
@@ -42,7 +47,11 @@ from pathlib import Path
 
 import yfinance as yf
 
+from fetch.price_guard import decide_investment, load_confirmed_splits
+
 YUTAI_DATA_PATH = Path(__file__).parent.parent.parent / "src" / "lib" / "yutai-data.ts"
+
+SUMMARY_PATH = Path(__file__).parent.parent / "output" / "price_update_summary.md"
 
 # 通常の東証銘柄は ".T"。9942(ジョイフル)のみ福証上場のため ".F"。
 EXCHANGE_SUFFIX_OVERRIDES: dict[str, str] = {
@@ -135,7 +144,9 @@ def main() -> int:
     large_changes: list[str] = []
     split_pending: list[str] = []
     split_like: list[str] = []
+    guarded: list[str] = []
     out_lines: list[str] = []
+    confirmed_splits = load_confirmed_splits()
 
     for line in lines:
         if not entry_re.match(line):
@@ -169,6 +180,10 @@ def main() -> int:
             (d, r) for d, r in splits_by_code.get(m_code.group(1), [])
             if verified is None or d > verified
         ]
+        # 開示で確認済みの分割・併合は据え置きの対象から外す
+        confirmed = confirmed_splits.get(m_code.group(1))
+        if confirmed:
+            unconfirmed = [(d, r) for d, r in unconfirmed if not confirmed.matches(d, r)]
         if unconfirmed:
             detail = "、".join(f"{d.isoformat()} {format_ratio(r)}" for d, r in unconfirmed)
             split_pending.append(
@@ -177,7 +192,13 @@ def main() -> int:
             out_lines.append(line)
             continue
 
-        new_investment = round(price * min_shares)
+        new_investment, reason = decide_investment(
+            price, min_shares, old_investment, confirmed, date.fromisoformat(today)
+        )
+        if new_investment is None:
+            guarded.append(f"{label}: {reason}")
+            out_lines.append(line)
+            continue
 
         # 1株あたりの株価が分割比率並みに動いた場合は、yfinance 側の分割履歴の
         # 反映漏れ・遅れを疑う(更新はするが別枠で警告する)
@@ -227,13 +248,27 @@ def main() -> int:
     print(f"分割・併合の確認待ち(据え置き): {len(split_pending)}銘柄", file=sys.stderr)
     print(f"取得失敗(変更なし): {len(failed)}銘柄", file=sys.stderr)
 
-    summary_path = Path(__file__).parent.parent / "output" / "price_update_summary.md"
+    print(f"2倍・半分の保護(据え置き): {len(guarded)}銘柄", file=sys.stderr)
+    for item in guarded:
+        print(f"  {item}", file=sys.stderr)
+
+    summary_path = SUMMARY_PATH
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     with open(summary_path, "w", encoding="utf-8") as f:
         f.write(f"## 株価自動更新サマリー({today})\n\n")
         f.write(f"- 更新: {len(updated_names)}銘柄\n")
         f.write(f"- 分割・併合の確認待ち(据え置き): {len(split_pending)}銘柄\n")
         f.write(f"- 取得失敗(変更なし): {len(failed)}銘柄\n\n")
+        f.write(f"- 2倍・半分の保護で据え置き: {len(guarded)}銘柄\n\n")
+        if guarded:
+            f.write("### 🛑 投資額が2倍以上・半分以下になるため据え置いた銘柄(要対応)\n\n")
+            f.write(
+                "適時開示で分割・併合と分割後の優待の対象株数を確認し、minShares を修正して "
+                "scripts/data/confirmed_splits.json に登録してください。\n\n"
+            )
+            for line in guarded:
+                f.write(f"- {line}\n")
+            f.write("\n")
         if split_pending:
             f.write("### 🛑 株式分割・併合のため株価を据え置いた銘柄(要対応)\n\n")
             f.write(
