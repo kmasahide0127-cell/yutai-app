@@ -17,6 +17,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   // ── 2026-12-25 公式資料の再確認 ──
+  { date: "2026-12-25", kind: "修正", code: "9722", name: "藤田観光", detail: "公式の株主優待ページに記載のない「ワシントンホテル20%割引券」を説明から削除し、1,000円分の金額割引券の内容に修正。", hasPage: true },
   {
     date: "2026-12-25",
     kind: "修正",
