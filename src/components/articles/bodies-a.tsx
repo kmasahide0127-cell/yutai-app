@@ -134,7 +134,7 @@ export function InvestmentBandsBody() {
       </Section>
       <Section id="method" title="計算方法と出典">
         <MethodBox>
-          <p>対象は年間価値を算出できる銘柄。価格帯は下限以上・上限未満。中央値は各帯の銘柄の年間価値・利回りから算出。株価は週次の自動取得値で、取得日は銘柄ページに表示。</p>
+          <p>対象は年間価値を算出できる銘柄。価格帯は下限以上・上限未満。中央値は各帯の銘柄の年間価値・利回りから算出。株価は週次で取得した終値で、取得日は銘柄ページに表示。</p>
         </MethodBox>
         <SourceBox examples={pickExamples(annualizedList(YUTAI_LIST))} />
       </Section>

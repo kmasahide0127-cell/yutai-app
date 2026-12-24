@@ -1,3 +1,4 @@
+import { HOLIDAY_YEARS } from "@/lib/trading-calendar";
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { AdSenseScript } from "@/components/common/AdSenseScript";
@@ -94,7 +95,7 @@ export default function MethodPage() {
           <Formula>必要投資額 = 株価 × 最低必要株数(1円単位に四捨五入)</Formula>
           <Formula>優待利回り(%) = 年間優待価値 ÷ 必要投資額 × 100(小数第1位に四捨五入)</Formula>
           <p>
-            株価は週1回(日曜21時)の自動処理で Yahoo! Finance から取得した直近の株価を使い、取得日を「株価基準日」として各銘柄ページに表示しています。名古屋証券取引所のみに上場している銘柄など自動で取得できない銘柄は、手動で確認した株価の日付を「株価基準日」とし、「自動更新対象外」と併記しています。
+            株価は毎週土曜の更新で Yahoo! Finance から取得した直近の終値を使い、取得日を「株価基準日」として各銘柄ページに表示しています。名古屋証券取引所のみに上場している銘柄など自動で取得できない銘柄は、手動で確認した株価の日付を「株価基準日」とし、「自動更新対象外」と併記しています。
             株価を取得できなかった銘柄は前回の値のまま残ります。配当は利回りに含めていません。
           </p>
         </Section>
@@ -104,8 +105,8 @@ export default function MethodPage() {
           <ol className="list-decimal space-y-1 pl-5">
             <li>
               権利付最終日 = 基準日以前の最終営業日から2営業日前(受渡日が約定日の2営業日後であるため)。営業日は土日と
-              東証(JPX)公式の休業日一覧(2026〜2027年分、年末年始を含む)を除いて数えます。
-              <strong className="text-foreground">対象期間外の年は土日のみを除いた概算</strong>です。
+              東証(JPX)公式の休業日一覧({HOLIDAY_YEARS}年分、年末年始を含む)を除いて数えます。
+              <strong className="text-foreground">対象期間外の年は土日と年末年始のみを除いた概算</strong>です。
             </li>
             <li>今月が基準日の月で、今日が権利付最終日を過ぎていれば、今月の基準日は数えません。</li>
             <li>

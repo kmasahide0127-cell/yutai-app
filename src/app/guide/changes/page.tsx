@@ -102,7 +102,7 @@ export default function ChangesGuide() {
       <Section id="notice" title="変更に気づくために">
         <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
           <li>保有している銘柄・検討している銘柄は、企業のIRページと適時開示を定期的に確認します。</li>
-          <li>当サイトでは週1回、優待に関する適時開示を自動で検出し、掲載内容との照合に使っています。反映した変更は更新履歴に日付つきで記録します。</li>
+          <li>当サイトでは毎週土曜に掲載内容の照合と株価の更新を行っています。反映した変更は更新履歴に日付つきで記録します。</li>
           <li>銘柄ページの確認日より後に変更が発表されている可能性があるため、購入前には企業の一次情報を確認してください(手順は<Link href="/guide/verification" className="text-primary underline">情報の確かめ方</Link>)。</li>
         </ul>
         <P>

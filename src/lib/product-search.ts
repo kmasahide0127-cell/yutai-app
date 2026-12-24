@@ -86,7 +86,7 @@ function addMonths(ym: YearMonth, delta: number): YearMonth {
  * その月の権利付最終日(この日までに買えば基準日の株主名簿に載る)を概算する。
  *
  * 基準日は月末、受渡は T+2 のため 権利付最終日 = 月末以前の最終営業日の2営業日前。
- * 東証の休業日(data/jpx-holidays.json)を考慮する。対象期間外は土日のみ除外した概算。
+ * 東証の休業日(data/jpx-holidays.json)を考慮する。対象期間外は土日と年末年始のみ除外した概算。
  */
 export function rightsLastTradingDay(year: number, month: number): Date {
   // 基準日は月末(休業日でも名簿上の基準日は暦の月末)

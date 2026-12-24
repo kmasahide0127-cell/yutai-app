@@ -65,7 +65,7 @@ export function SiteFooter() {
           </div>
         ))}
       </nav>
-      <p>© 2026 優待マッチ | データ取得日: {formatJapaneseDate(DATA_LAST_UPDATED)}</p>
+      <p>© {new Date().getFullYear()} 優待マッチ | データ取得日: {formatJapaneseDate(DATA_LAST_UPDATED)}</p>
     </footer>
   );
 }

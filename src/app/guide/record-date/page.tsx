@@ -1,3 +1,4 @@
+import { HOLIDAY_YEARS } from "@/lib/trading-calendar";
 import { lastBusinessDayOnOrBefore, nextBusinessDay } from "@/lib/trading-calendar";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo";
@@ -71,7 +72,7 @@ export default function RecordDateGuide() {
       <Section id="schedule" title="今後6ヶ月の月末基準日と権利付最終日(概算)">
         <P>
           当サイトの<Link href="/method#first-receipt" className="text-primary underline">初回受取見込み</Link>と同じ規則で計算した、今後の月末基準日の日程です。
-          東証(JPX)公式の休業日一覧(2026〜2027年分)を反映しており、年末年始も考慮しています。対象期間外の年は土日のみを除いた概算になります。
+          東証(JPX)公式の休業日一覧({HOLIDAY_YEARS}年分)を反映しており、年末年始も考慮しています。対象期間外の年は土日と年末年始のみを除いた概算になります。
           受渡日は約定日の2営業日後(T+2)で、基準日が休業日のときは、その前の最終営業日から2営業日前が権利付最終日です。
         </P>
         <div className="overflow-x-auto rounded-lg border border-border">
