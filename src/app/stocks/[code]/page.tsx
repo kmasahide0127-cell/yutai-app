@@ -22,6 +22,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import AffiliateBanner from "@/components/AffiliateBanner";
 import { ogImageFor } from "@/lib/seo";
+import { ENDING_SOON, LIMITED_TERM } from "@/lib/swipe-status";
 import { MyYutaiButtons } from "@/components/my/MyYutaiButtons";
 import { calendarMonths } from "@/lib/landing-data";
 import { budgetBandOf } from "@/lib/budget-bands";
@@ -306,6 +307,12 @@ export default async function StockDetailPage({
               </p>
             </div>
           </section>
+        )}
+
+        {(ENDING_SOON[yutai.code] ?? LIMITED_TERM[yutai.code]) && !abolished && (
+          <p className="rounded-lg border border-border bg-muted/40 p-3 text-xs">
+            {ENDING_SOON[yutai.code] ? `終了予定: ${ENDING_SOON[yutai.code]}` : LIMITED_TERM[yutai.code]}
+          </p>
         )}
 
         {!abolished && <MyYutaiButtons code={yutai.code} />}

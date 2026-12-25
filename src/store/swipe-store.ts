@@ -9,7 +9,9 @@ import { safeStorage } from "@/lib/safe-storage";
 export const useSwipeStore = create<{ conditions: SwipeConditions | null; save: (c: SwipeConditions) => void }>()(
   persist((set) => ({ conditions: null, save: (conditions) => set({ conditions }) }), {
     name: "yutai-swipe",
-    version: 1,
+    version: 2,
+    // 条件の項目が変わった版は引き継がず、初期値から選び直してもらう
+    migrate: () => ({ conditions: null }),
     storage: createJSONStorage(() => safeStorage),
   })
 );

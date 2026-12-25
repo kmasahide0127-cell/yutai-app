@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ShopExclusions } from "@/components/swipe/ShopExclusions";
 import { SwipeCard } from "@/components/swipe/SwipeCard";
 import { SwipeSetup } from "@/components/swipe/SwipeSetup";
 import { canSave } from "@/lib/safe-storage";
@@ -10,6 +11,7 @@ import {
   applySkipReason,
   buildDeck,
   conditionsFromOnboarding,
+  DEFAULT_CONDITIONS,
   matchInfo,
   startSession,
   swipe,
@@ -32,6 +34,8 @@ function seenCodes(): Set<string> {
 }
 
 const btn = "inline-flex min-h-12 items-center justify-center rounded-lg border border-border px-3 text-sm hover:bg-muted/50 disabled:opacity-40";
+
+const reasonBtn = "h-10 rounded-full border border-border px-2.5";
 
 function Disclaimer() {
   return (
@@ -112,7 +116,8 @@ export function SwipeView() {
 
   const initial = useMemo(() => {
     if (!mounted) return null;
-    return conditions ?? useSwipeStore.getState().conditions ?? conditionsFromOnboarding(useOnboardingStore.getState());
+    const saved = useSwipeStore.getState().conditions;
+    return conditions ?? (saved ? { ...DEFAULT_CONDITIONS, ...saved } : conditionsFromOnboarding(useOnboardingStore.getState()));
   }, [mounted, conditions]);
 
   if (!initial) return <p className="text-sm text-muted-foreground">読み込み中…</p>;
@@ -154,6 +159,7 @@ export function SwipeView() {
             ))}
           </ul>
         )}
+        <ShopExclusions conditions={conditions} seen={seenCodes()} />
         <div className="grid gap-2">
           <Link href="/my" className={btn}>お気に入りを見る</Link>
           <button type="button" className={btn} disabled={remaining === 0} onClick={() => start(conditions)}>
@@ -170,22 +176,22 @@ export function SwipeView() {
   return (
     // ページを縦にスクロールしなくても仕分けられるよう、ヘッダー(65px)の下を1画面として使う
     <div className="fixed inset-x-0 bottom-0 top-[calc(65px+env(safe-area-inset-top))] z-30 overflow-hidden bg-background">
-      <div className="mx-auto flex h-full max-w-md flex-col gap-2 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex h-full max-w-md flex-col gap-1 px-3 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
         {live}
         {warning}
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span className="tabular-nums">残り{session.queue.length}枚</span>
-          <button type="button" className="min-h-11 underline" onClick={() => setSession(null)}>条件を変える</button>
+          <button type="button" className="min-h-8 underline" onClick={() => setSession(null)}>条件を変える</button>
         </div>
         <SwipeCard key={card.code} yutai={card} reasons={matchInfo(card, conditions).reasons} onSwipe={act} />
-        <div className="flex min-h-11 flex-wrap items-center gap-1.5 text-xs">
+        <div className="flex h-10 shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap text-xs">
           {askReason && last && (
             <>
-              <span className="text-muted-foreground">見送った理由(任意):</span>
-              <button type="button" className="min-h-11 rounded-full border border-border px-3" onClick={() => reason("unused")}>使わない</button>
-              <button type="button" className="min-h-11 rounded-full border border-border px-3" onClick={() => reason("expensive")}>金額が高い</button>
+              <span className="text-muted-foreground">理由(任意):</span>
+              <button type="button" className={reasonBtn} onClick={() => reason("unused")}>使わない</button>
+              <button type="button" className={reasonBtn} onClick={() => reason("expensive")}>金額が高い</button>
               {annualYield(last.card) !== null && (
-                <button type="button" className="min-h-11 rounded-full border border-border px-3" onClick={() => reason("low-yield")}>利回りが低い</button>
+                <button type="button" className={reasonBtn} onClick={() => reason("low-yield")}>利回りが低い</button>
               )}
             </>
           )}

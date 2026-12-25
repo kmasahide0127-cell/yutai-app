@@ -13,8 +13,8 @@ import {
 } from "@/lib/favorites";
 import { canSave } from "@/lib/safe-storage";
 import { hasHoldingCondition } from "@/lib/stock-list-filters";
-import { annualYield } from "@/lib/swipe";
-import { formatYieldPercent } from "@/lib/yield-display";
+import { yieldDisplay } from "@/lib/swipe";
+import { ENDING_SOON, LIMITED_TERM } from "@/lib/swipe-status";
 import { YUTAI_LIST } from "@/lib/yutai-data";
 import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 import { useMyYutaiStore } from "@/store/my-yutai-store";
@@ -36,15 +36,17 @@ function Row({ row, onRemove }: { row: FavoriteRow; onRemove: () => void }) {
         )}{" "}
         <span className="text-xs text-muted-foreground">({row.code})</span>
         {row.status === "abolished" && <span className="ml-2 rounded-md bg-muted px-2 py-0.5 text-xs">廃止</span>}
+        {row.status === "active" && ENDING_SOON[row.code] && <span className="ml-2 rounded-md bg-muted px-2 py-0.5 text-xs">終了予定</span>}
       </p>
       {y && row.status === "active" && (
         <>
           <p className="text-sm">{y.description}</p>
+          {(ENDING_SOON[y.code] ?? LIMITED_TERM[y.code]) && <p className="text-xs">{ENDING_SOON[y.code] ?? LIMITED_TERM[y.code]}</p>}
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs tabular-nums">
             <dt className="text-muted-foreground">必要投資額</dt>
             <dd>{y.approxInvestment.toLocaleString("ja-JP")}円({formatPriceBasisDate(y)})</dd>
             <dt className="text-muted-foreground">優待利回り</dt>
-            <dd>{y.annualValueUnavailable ? "算出不可" : annualYield(y) === null ? "年換算しません" : formatYieldPercent(y)}</dd>
+            <dd>{[yieldDisplay(y).value, ...yieldDisplay(y).notes].join("・")}</dd>
             <dt className="text-muted-foreground">権利確定月</dt>
             <dd>{y.rightsMonths.map((m) => `${m}月`).join("・")}</dd>
             <dt className="text-muted-foreground">継続保有条件</dt>

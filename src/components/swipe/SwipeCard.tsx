@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { annualYield, type SwipeAction } from "@/lib/swipe";
+import { annualYield, cardOf, yieldDisplay, KIND_LABELS, type SwipeAction } from "@/lib/swipe";
+import { couponSpendText, LIMITED_TERM } from "@/lib/swipe-status";
 import { hasHoldingCondition } from "@/lib/stock-list-filters";
 import { formatPriceBasisDate, isVerifiedYutai } from "@/lib/yutai-helpers";
-import { formatYieldPercent } from "@/lib/yield-display";
 import type { Yutai } from "@/lib/yutai-types";
 
 const SWIPE_DISTANCE = 90;
@@ -23,12 +23,18 @@ export function SwipeCard({ yutai, reasons, onSwipe }: { yutai: Yutai; reasons: 
     setDx(0);
   };
 
-  // 年換算しない理由があるときは、0円・0%ではなくその言葉を出す
-  const notAnnual = yutai.annualValueUnavailable ? "算出不可" : annualYield(yutai) === null ? "年換算しません" : null;
+  const [kind, , headline, note] = cardOf(yutai) ?? (["s", "", yutai.description] as const);
+  const rate = yieldDisplay(yutai);
+  // 年換算しないときは、年間価値も0円ではなくその言葉を出す
+  const value = yutai.annualValueUnavailable || annualYield(yutai) === null ? rate.value : `${yutai.annualValue.toLocaleString("ja-JP")}円`;
+  // 見出しの下の1行。重要な条件がなければ、割引券を使い切るのに必要な買い物額を出す
+  const spend = couponSpendText(yutai.code);
+  // 「◯円ごとに1枚」の注記は、必要な買い物額の文に含まれるため重ねて出さない
+  const sub = [spend && note?.includes("ごとに1枚") ? null : note, spend].filter((t): t is string => Boolean(t));
 
   return (
     <div
-      className="relative min-h-0 flex-1 touch-pan-y select-none overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-md transition-transform motion-reduce:transition-none"
+      className="relative min-h-0 flex-1 touch-pan-y select-none overflow-y-auto rounded-2xl border border-border bg-card p-3 shadow-md transition-transform motion-reduce:transition-none"
       style={{ transform: `translateX(${dx}px) rotate(${dx / 30}deg)`, transitionDuration: start.current ? "0ms" : "150ms" }}
       onPointerDown={(e) => {
         moved.current = false;
@@ -69,49 +75,54 @@ export function SwipeCard({ yutai, reasons, onSwipe }: { yutai: Yutai; reasons: 
         </p>
       )}
 
-      <h2 className={`text-xl font-bold leading-snug ${open ? "" : "line-clamp-6"}`}>{yutai.description}</h2>
+      <h2 className="text-lg font-bold leading-snug">{headline}</h2>
+      {sub.map((t) => (
+        <p key={t} className="mt-0.5 text-[11px] leading-tight text-muted-foreground">{t}</p>
+      ))}
 
+      <p className="mt-1.5 flex gap-1.5 overflow-hidden whitespace-nowrap text-[11px]">
+        <span className="shrink-0 rounded-md border border-border px-1.5 py-0.5">{KIND_LABELS[kind]}</span>
+        <button type="button" aria-expanded={open} className="ml-auto shrink-0 px-1 text-xs text-primary underline" onClick={() => setOpen((v) => !v)}>
+          {open ? "閉じる" : "詳細を見る"}
+        </button>
+      </p>
       {reasons.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="表示した理由">
-          {reasons.map((r) => (
-            <li key={r} className="rounded-full bg-primary/10 px-2.5 py-1 text-xs text-primary">{r}</li>
-          ))}
-        </ul>
+        <p className="mt-1 truncate text-[11px] text-primary" aria-label="表示した理由">{reasons.join("・")}</p>
       )}
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-center tabular-nums">
+      <dl className="mt-1.5 grid grid-cols-3 gap-1.5 text-center tabular-nums">
         {[
           ["必要投資額", `${yutai.approxInvestment.toLocaleString("ja-JP")}円`],
-          ["年間優待価値(試算)", notAnnual ?? `${yutai.annualValue.toLocaleString("ja-JP")}円`],
-          ["優待利回り", notAnnual ?? formatYieldPercent(yutai)],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-lg bg-muted/40 px-1 py-2">
-            <dt className="text-[11px] text-muted-foreground">{label}</dt>
-            <dd className="text-sm font-bold">{value}</dd>
+          ["年間優待価値(試算)", value],
+          ["優待利回り", rate.value],
+        ].map(([label, v]) => (
+          <div key={label} className="rounded-lg bg-muted/40 px-0.5 py-1">
+            <dt className="text-[10px] text-muted-foreground">{label}</dt>
+            <dd className="text-[13px] font-bold">{v}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-1 text-right text-[11px] text-muted-foreground">株価: {formatPriceBasisDate(yutai)}</p>
+      {rate.notes.length > 0 && <p className="mt-0.5 text-[11px] leading-tight">利回り: {rate.notes.join("・")}</p>}
+      {LIMITED_TERM[yutai.code] && <p className="mt-0.5 text-[11px] leading-tight">無料は期間限定で、毎年続くとは限りません</p>}
+      <p className="text-right text-[10px] text-muted-foreground">株価: {formatPriceBasisDate(yutai)}</p>
 
-      <p className="mt-2 text-sm">
+      <p className="text-xs">
         権利確定月: {yutai.rightsMonths.map((m) => `${m}月`).join("・")}
-        {hasHoldingCondition(yutai) && <span className="block">継続保有条件: {yutai.holdingRequirement ?? "あり"}</span>}
+        {hasHoldingCondition(yutai) && `／継続保有: ${yutai.holdingRequirement ?? "あり"}`}
       </p>
 
-      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-medium">{yutai.name}</span>
-        <span className="text-xs text-muted-foreground">({yutai.code})</span>
-        <span className="rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
+      <p className="mt-1 flex items-center gap-1.5 text-xs">
+        <span className="min-w-0 font-medium">{yutai.name}</span>
+        <span className="shrink-0 text-muted-foreground">({yutai.code})</span>
+        <span className="shrink-0 rounded-md border border-border px-1 text-[10px] text-muted-foreground">
           {isVerifiedYutai(yutai) ? "✓ 検証済み" : "参考情報"}
         </span>
       </p>
-
-      <button type="button" aria-expanded={open} className="mt-2 min-h-11 text-xs text-primary underline" onClick={() => setOpen((v) => !v)}>
-        {open ? "詳細を閉じる" : "詳細を見る"}
-      </button>
       {open && (
         <div className="space-y-1 rounded-lg bg-muted/40 p-3 text-xs">
+          <p>{yutai.description}</p>
           <p>必要株数: {yutai.minShares.toLocaleString("ja-JP")}株以上</p>
+          {LIMITED_TERM[yutai.code] && <p>{LIMITED_TERM[yutai.code]}</p>}
           {yutai.brands.length > 0 && <p>関連する店・サービス: {yutai.brands.join("、")}</p>}
           <Link href={`/stocks/${yutai.code}`} className="inline-flex min-h-11 items-center text-primary underline">
             銘柄ページを開く

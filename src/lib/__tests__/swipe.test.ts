@@ -5,9 +5,15 @@ import {
   buildDeck,
   conditionsFromOnboarding,
   eligible,
+  exclusionReasons,
+  holdClass,
   matchInfo,
+  scenesOf,
+  shopExclusions,
+  yieldDisplay,
   relaxations,
   shopOptions,
+  SCENES,
   spreadCategories,
   startSession,
   swipe,
@@ -15,7 +21,8 @@ import {
   DEFAULT_CONDITIONS,
   type SwipeConditions,
 } from "@/lib/swipe";
-import { YUTAI_LIST } from "@/lib/yutai-data";
+import { SWIPE_CARDS } from "@/lib/swipe-cards";
+import { YUTAI_LIST, hasActiveYutai } from "@/lib/yutai-data";
 import type { Yutai } from "@/lib/yutai-types";
 
 const y = (code: string, over: Partial<Yutai> = {}): Yutai => ({
@@ -35,10 +42,10 @@ describe("対象の絞り込み", () => {
     expect(codes(eligible([unavailable, normal], cond()))).toEqual(["1003"]);
     expect(codes(eligible([unavailable, normal], cond({ minYield: 0 })))).toEqual(["1001", "1003"]);
   });
-  it("継続保有が条件の優待は年換算せず、下限指定時は切り替えで表示", () => {
-    expect(annualYield(holding)).toBeNull();
+  it("継続保有が条件の優待は、下限指定時は切り替えで表示し、保有後の利回りで比べる", () => {
     expect(eligible([holding], cond())).toEqual([]);
     expect(codes(eligible([holding], cond({ includeHolding: true })))).toEqual(["1002"]);
+    expect(eligible([holding], cond({ includeHolding: true, minYield: 3, maxInvestment: 50_000 }))).toEqual([]);
   });
   it("予算・仕分け済み・廃止を除く", () => {
     const list = [normal, y("1004", { approxInvestment: 600_000, annualValue: 20_000 }), y("1005", { status: "abolished" })];
@@ -52,17 +59,20 @@ describe("対象の絞り込み", () => {
 });
 
 describe("並び順", () => {
-  it("ブランド → 体験 → 出費カテゴリ → 利回り。年換算しないものは最後", () => {
+  it("店 → 場面の順。年換算しないものは最後", () => {
     const list = [
       y("2001", { annualValue: 9_000 }),
-      y("2002", { categories: ["外食"] }),
-      y("2003", { experienceTags: ["restaurant"] }),
-      y("2004", { brands: ["ガスト"] }),
+      y("7550", { brands: ["すき家"], categories: ["a"] }),
+      y("9861", { categories: ["b"] }),
       unavailable,
     ];
-    const c = cond({ minYield: 0, shops: ["ガスト"], experiences: ["restaurant"], expenses: ["外食・カフェ"] });
-    expect(codes(buildDeck(list, c))).toEqual(["2004", "2003", "2002", "2001", "1001"]);
-    expect(matchInfo(list[3], c).reasons).toEqual(["選んだ店「ガスト」に一致"]);
+    const c = cond({ minYield: 0, shops: ["すき家"], scenes: ["E"] });
+    expect(codes(buildDeck(list, c))).toEqual(["7550", "9861", "2001", "1001"]);
+    expect(matchInfo(list[1], c).reasons).toEqual(["選んだ「すき家」「外食」に一致"]);
+  });
+  it("同じ一致の強さでは、利用額による参考値を後ろにする", () => {
+    const rate = y("8233", { annualValue: 9_000 });
+    expect(codes(buildDeck([rate, normal], cond()))).toEqual(["1003", "8233"]);
   });
   it("同じカテゴリは3枚以上続けない", () => {
     const a = (c: string) => y(c, { categories: ["外食"] });
@@ -75,7 +85,7 @@ describe("並び順", () => {
   });
   it("診断の回答を初期値にする", () => {
     const c = conditionsFromOnboarding({ brands: [], expenseCategories: ["通信費"], maxInvestment: 400_000 });
-    expect(c).toMatchObject({ maxInvestment: 300_000, expenses: ["通信費"], minYield: 1 });
+    expect(c).toMatchObject({ maxInvestment: 300_000, scenes: ["C"], minYield: 1, includeDiscount: true });
   });
 });
 
@@ -106,5 +116,42 @@ describe("仕分け・見送り理由・1枚戻す", () => {
     const liked = swipe(startSession(queue), "like");
     expect(codes(liked.liked)).toEqual(["3001"]);
     expect(undo(liked).liked).toEqual([]);
+  });
+});
+
+const real = (code: string) => YUTAI_LIST.find((s) => s.code === code)!;
+
+describe("掲載データの分類", () => {
+  it.each(["8136", "2157", "3086", "3099"])("%s はスーパー・食料品に一致しない", (code) => {
+    expect(scenesOf(real(code)).map((s) => s.label)).not.toContain("スーパー・食料品");
+  });
+  it("全実施銘柄にカードがあり、見出しは30字以内、場面は各5銘柄以上", () => {
+    const active = YUTAI_LIST.filter((s) => hasActiveYutai(s));
+    expect(active.filter((s) => !SWIPE_CARDS[s.code])).toEqual([]);
+    expect(Object.values(SWIPE_CARDS).filter(([, , h]) => [...h].length > 30)).toEqual([]);
+    for (const scene of SCENES) expect(active.filter((s) => SWIPE_CARDS[s.code][1].includes(scene.key)).length).toBeGreaterThanOrEqual(5);
+  });
+  it("終了予定は対象外", () => {
+    for (const code of ["7522", "3608", "8331", "1333"]) expect(exclusionReasons(real(code), cond({ minYield: 0 }))).toEqual(["優待が終了予定である"]);
+  });
+  it("割引券・割引カードの切り替え", () => {
+    expect(exclusionReasons(real("8233"), cond({ minYield: 0, includeDiscount: false }))).toEqual(["割引券・割引カードを表示しない設定である"]);
+  });
+  it("継続保有の3分類", () => {
+    expect(holdClass(real("9432"))).toBe("once");
+    expect(annualYield(real("9432"))).toBeNull();
+    expect(holdClass(real("9433"))).toBe("annual");
+    expect(yieldDisplay(real("9433")).notes).toContain("1年以上の保有後");
+    // 短期でも受け取れて長期で増える: 短期分だけで計算し、継続保有扱いにしない
+    expect(holdClass(real("3048"))).toBeNull();
+    expect(real("3048").annualValue).toBe(3000);
+  });
+  it("期間限定の優待は年換算しない", () => {
+    expect(yieldDisplay(real("4755")).value).toBe("年換算しません");
+  });
+  it("選んだ店が外れた理由", () => {
+    const rows = shopExclusions(YUTAI_LIST, cond({ shops: ["すき家"], maxInvestment: 300_000 }));
+    expect(rows[0]).toMatchObject({ shop: "すき家", code: "7550" });
+    expect(rows[0].reasons).toContain("予算を超える");
   });
 });

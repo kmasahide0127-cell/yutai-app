@@ -1,3 +1,4 @@
+import { LIMITED_TERM } from "@/lib/swipe-status";
 import type { Yutai } from "@/lib/yutai-data";
 
 /**
@@ -7,8 +8,10 @@ import type { Yutai } from "@/lib/yutai-data";
  *   calc = annualValue / approxInvestment × 100
  *   calc < 0.05 → "0.05%未満" / 0.05 ≦ calc < 0.1 → 小数第2位まで / それ以外 → 保存値をそのまま表示
  */
-export function formatYieldPercent(y: Pick<Yutai, "yieldPercent" | "annualValue" | "approxInvestment" | "annualValueUnavailable">): string {
+export function formatYieldPercent(y: Pick<Yutai, "yieldPercent" | "annualValue" | "approxInvestment" | "annualValueUnavailable"> & { code?: string }): string {
   if (y.annualValueUnavailable) return "算出不可";
+  // 無料期間が限られる優待は、毎年の利回りに見えないように添え書きする
+  if (y.code && LIMITED_TERM[y.code]) return `${y.yieldPercent}%(期間限定の無料分)`;
   if (y.annualValue > 0 && y.approxInvestment > 0) {
     const calc = (y.annualValue / y.approxInvestment) * 100;
     if (calc < 0.05) return "0.05%未満";

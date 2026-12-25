@@ -1,14 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { EXPENSE_CATEGORIES } from "@/lib/matching";
+import { ShopExclusions } from "@/components/swipe/ShopExclusions";
 import { YUTAI_LIST } from "@/lib/yutai-data";
 import {
   allShopNames,
   buildDeck,
   eligible,
-  expenseOptions,
-  experienceOptions,
+  sceneOptions,
   matchInfo,
   relaxations,
   shopOptions,
@@ -38,12 +37,11 @@ export function SwipeSetup({
   const patch = (p: Partial<SwipeConditions>) => setC((prev) => ({ ...prev, ...p }));
   const shops = useMemo(() => shopOptions(YUTAI_LIST), []);
   const names = useMemo(() => allShopNames(YUTAI_LIST), []);
-  const experiences = useMemo(() => experienceOptions(YUTAI_LIST), []);
-  const expenses = useMemo(() => expenseOptions(YUTAI_LIST, EXPENSE_CATEGORIES), []);
+  const scenes = useMemo(() => sceneOptions(YUTAI_LIST), []);
 
   const targets = eligible(YUTAI_LIST, c, seen);
-  const hasChoice = c.shops.length + c.experiences.length + c.expenses.length > 0;
-  const matched = hasChoice ? targets.filter((y) => matchInfo(y, c).tier < 3).length : 0;
+  const hasChoice = c.shops.length + c.scenes.length > 0;
+  const matched = hasChoice ? targets.filter((y) => matchInfo(y, c).tier < 2).length : 0;
 
   return (
     <div className="space-y-5">
@@ -78,14 +76,9 @@ export function SwipeSetup({
       <fieldset className="space-y-2">
         <legend className="text-sm font-bold">よくすること(複数選択)</legend>
         <div className="flex flex-wrap gap-1.5">
-          {experiences.map((t) => (
-            <button key={t.tag} type="button" aria-pressed={c.experiences.includes(t.tag)} className={chip(c.experiences.includes(t.tag))} onClick={() => patch({ experiences: toggle(c.experiences, t.tag) })}>
+          {scenes.map((t) => (
+            <button key={t.key} type="button" aria-pressed={c.scenes.includes(t.key)} className={chip(c.scenes.includes(t.key))} onClick={() => patch({ scenes: toggle(c.scenes, t.key) })}>
               {t.label}
-            </button>
-          ))}
-          {expenses.map((e) => (
-            <button key={e} type="button" aria-pressed={c.expenses.includes(e)} className={chip(c.expenses.includes(e))} onClick={() => patch({ expenses: toggle(c.expenses, e) })}>
-              {e}
             </button>
           ))}
         </div>
@@ -114,10 +107,16 @@ export function SwipeSetup({
         {c.minYield > 0 && (
           <label className="flex min-h-11 items-center gap-2 text-xs">
             <input type="checkbox" className="size-4" checked={c.includeHolding} onChange={(e) => patch({ includeHolding: e.target.checked })} />
-            継続保有が条件の優待も見る(年換算しないため、利回りの下限は適用しません)
+            継続保有が条件の優待も見る(利回りは保有後の値。1回だけの優待には下限を適用しません)
           </label>
         )}
+        <label className="flex min-h-11 items-center gap-2 text-xs">
+          <input type="checkbox" className="size-4" checked={c.includeDiscount} onChange={(e) => patch({ includeDiscount: e.target.checked })} />
+          割引券・割引カードも見る
+        </label>
       </fieldset>
+
+      <ShopExclusions conditions={c} seen={seen} />
 
       <div className="sticky bottom-0 -mx-4 space-y-2 border-t border-border bg-background px-4 py-3">
         <p className="text-sm tabular-nums" role="status">
