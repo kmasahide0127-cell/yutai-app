@@ -136,6 +136,11 @@ export default function Home() {
           </p>
         </div>
 
+        <Link href="/swipe" className="block rounded-xl border border-primary/40 bg-primary/5 p-4 transition-colors hover:bg-primary/10">
+          <p className="text-sm font-semibold"><span aria-hidden="true">🃏 </span>カードで仕分ける</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">よく行く店と予算を選び、優待を1枚ずつ「気になる／見送り」に分けます。</p>
+        </Link>
+
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="探し方を選ぶ">
           {ENTRANCES.map(({ href, emoji, title, body }) => (
             <li key={href}>

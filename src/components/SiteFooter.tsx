@@ -10,11 +10,12 @@ const FOOTER_GROUPS = [
     title: "探す",
     links: [
       { href: "/onboarding", label: "生活から診断" },
+      { href: "/swipe", label: "カードで仕分ける" },
       { href: "/expense", label: "出費カテゴリ" },
       { href: "/search", label: "商品名で探す" },
       { href: "/experiences", label: "体験から探す" },
       { href: "/stocks", label: "銘柄一覧" },
-      { href: "/my", label: "マイ優待(保有・候補)" },
+      { href: "/my", label: "お気に入り・保有中" },
       { href: "/model-cases", label: "診断のモデルケース" },
       { href: "/lifestyle", label: "ブランド・タグから診断" },
     ],

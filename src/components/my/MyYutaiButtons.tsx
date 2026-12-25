@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useMyYutaiStore } from "@/store/my-yutai-store";
 
-/** 銘柄ページの「候補に保存」「保有中にする」。状態はブラウザ内(localStorage)にだけ保存する */
+/** 銘柄ページの「お気に入りに追加」「保有中にする」。状態はブラウザ内(localStorage)にだけ保存する */
 export function MyYutaiButtons({ code }: { code: string }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -18,13 +18,13 @@ export function MyYutaiButtons({ code }: { code: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" aria-pressed={isWatch} disabled={isHeld} className={cls(isWatch)} onClick={() => toggleWatch(code)}>
-        {isWatch ? "★ 候補に保存済み" : "☆ 候補に保存"}
+        {isWatch ? "★ お気に入り済み(解除)" : "☆ お気に入りに追加"}
       </button>
       <button type="button" aria-pressed={isHeld} className={cls(isHeld)} onClick={() => toggleHeld(code)}>
         {isHeld ? "✓ 保有中" : "保有中にする"}
       </button>
       {(isHeld || isWatch) && (
-        <Link href="/my" className="text-xs text-primary underline">マイ優待で見る</Link>
+        <Link href="/my" className="text-xs text-primary underline">お気に入り・保有中を見る</Link>
       )}
     </div>
   );

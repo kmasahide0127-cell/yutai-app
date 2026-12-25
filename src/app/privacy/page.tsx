@@ -29,6 +29,8 @@ export default function PrivacyPage() {
             <ul className="list-disc list-inside mt-2 ml-2">
               <li>オンボーディングの進捗状態の保存</li>
               <li>ユーザーが選択した出費カテゴリ・ブランドの一時保存</li>
+              <li>お気に入り・保有中・見送り・「興味なし」にした銘柄コードと、お気に入りの追加日の保存</li>
+              <li>カード仕分けで選んだ条件(店・すること・予算・利回りの下限)の保存</li>
             </ul>
             <p className="mt-2">これらの情報は、ユーザーのブラウザ内にのみ存在し、第三者と共有されることはありません。ブラウザのキャッシュ・データを削除すれば、いつでも消去できます。</p>
           </div>
@@ -79,7 +81,7 @@ export default function PrivacyPage() {
 
           <p className="text-xs text-muted-foreground mt-8">
             ポリシー制定日: 2026年5月27日<br />
-            最終更新日: 2026年11月19日
+            最終更新日: 2026年12月25日
           </p>
         </section>
       </div>

@@ -35,6 +35,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   calendar: "権利付最終日カレンダー",
   brands: "ブランド",
   my: "マイ優待",
+  swipe: "カードで仕分ける",
 };
 
 function labelOf(parent: string | undefined, segment: string): string {

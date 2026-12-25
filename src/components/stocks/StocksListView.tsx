@@ -29,6 +29,7 @@ import {
   type ExtraFilters,
 } from "@/lib/stock-list-filters";
 import { ProductSearchForm } from "@/components/search/ProductSearchForm";
+import { FavoriteToggle } from "@/components/my/FavoriteControls";
 import { StockResultCard } from "@/components/search/StockResultCard";
 import { cn } from "@/lib/utils";
 
@@ -316,7 +317,8 @@ export function StocksListView({ query }: { query: StocksQuery }) {
             </p>
           )}
           {displayedYutai.map((yutai) => (
-            <Link key={yutai.id} prefetch={false} href={`/stocks/${yutai.code}`} className="stock-row">
+            <div key={yutai.id} className="relative">
+            <Link prefetch={false} href={`/stocks/${yutai.code}`} className="stock-row pr-14">
               <div>
                   <p className="sr-name">{yutai.name} <span>({yutai.code})</span></p>
                   <p>
@@ -334,6 +336,8 @@ export function StocksListView({ query }: { query: StocksQuery }) {
                   )}
                 </div>
             </Link>
+              <FavoriteToggle code={yutai.code} name={yutai.name} className="absolute right-1 top-1" />
+            </div>
           ))}
         </div>
 
@@ -349,7 +353,12 @@ export function StocksListView({ query }: { query: StocksQuery }) {
             </p>
             <div className="space-y-2">
               {oneTimeYutai.map((yutai) => (
-                <StockResultCard key={yutai.id} yutai={yutai} showFirstReceipt={false} />
+                <div key={yutai.id}>
+                  <StockResultCard yutai={yutai} showFirstReceipt={false} />
+                  <div className="flex justify-end">
+                    <FavoriteToggle code={yutai.code} name={yutai.name} />
+                  </div>
+                </div>
               ))}
             </div>
           </section>
