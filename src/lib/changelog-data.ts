@@ -16,6 +16,15 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  // ── サイトの機能追加 ──
+  {
+    date: "2026-12-25",
+    kind: "追加",
+    code: "",
+    name: "カードで仕分ける・お気に入り",
+    detail: "優待をカードで1枚ずつ「気になる／見送り」に仕分けるページ(/swipe)を追加。「気になる」はお気に入りとして /my で比較でき、保存用リンクで復元できます。",
+    hasPage: false,
+  },
   // ── 2026-12-25 公式資料の再確認 ──
   {
     date: "2026-12-25",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FavoritesSection } from "@/components/my/FavoritesSection";
 import { useMyYutaiStore } from "@/store/my-yutai-store";
 import { useDismissedStore } from "@/store/dismissed-store";
 import { YUTAI_LIST, hasActiveYutai } from "@/lib/yutai-data";
@@ -39,7 +40,7 @@ export function MyYutaiView() {
   // localStorage の内容はブラウザでしか読めないため、表示はマウント後に行う(サーバーHTMLとの食い違いを防ぐ)
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const { held, watch, toggleHeld, toggleWatch, replaceAll } = useMyYutaiStore();
+  const { held, watch, skipped, addedAt, toggleHeld, replaceAll } = useMyYutaiStore();
   const dismissed = useDismissedStore((s) => s.dismissedCodes);
   const [message, setMessage] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -54,7 +55,7 @@ export function MyYutaiView() {
     <header className="space-y-1">
         <h1 className="text-2xl font-bold">マイ優待</h1>
         <p className="text-sm text-muted-foreground">
-          保有中・候補にした銘柄を、年間カレンダーと近い権利付最終日で確認できます。データはこのブラウザ内にだけ保存され、サーバーには送られません。
+          お気に入り・保有中にした銘柄を、比較一覧、年間カレンダーと近い権利付最終日で確認できます。データはこのブラウザ内にだけ保存され、サーバーには送られません。
         </p>
     </header>
   );
@@ -69,7 +70,7 @@ export function MyYutaiView() {
   }
 
   const exportJson = () => {
-    const blob = new Blob([JSON.stringify(buildBackup({ held, watch, dismissed }), null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(buildBackup({ held, watch, dismissed, skipped, addedAt }), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `yutai-match-${new Date().toISOString().slice(0, 10)}.json`;
@@ -84,29 +85,19 @@ export function MyYutaiView() {
       setMessage(`読み込めませんでした: ${r.error}`);
       return;
     }
-    replaceAll({ held: r.data.held, watch: r.data.watch });
+    replaceAll(r.data);
     useDismissedStore.setState({ dismissedCodes: r.data.dismissed });
     setMessage(
-      `読み込みました(保有中${r.data.held.length}件・候補${r.data.watch.length}件)。` +
+      `読み込みました(保有中${r.data.held.length}件・お気に入り${r.data.watch.length}件)。` +
         (r.skipped > 0 ? `掲載データにない銘柄${r.skipped}件は読み込んでいません。` : "")
     );
   };
-
-  const empty = heldList.length === 0 && watchList.length === 0;
 
   return (
     <div className="mx-auto min-h-screen max-w-2xl space-y-8 px-4 py-6">
       {intro}
 
-      {empty && (
-        <section className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground space-y-2">
-          <p>まだ銘柄が登録されていません。銘柄ページの「候補に保存」「保有中にする」から追加できます。</p>
-          <p className="flex flex-wrap gap-2">
-            <Link href="/onboarding" className={btn}>生活から診断する</Link>
-            <Link href="/stocks" className={btn}>銘柄一覧から探す</Link>
-          </p>
-        </section>
-      )}
+      <FavoritesSection />
 
       {deadlines.length > 0 && (
         <section aria-labelledby="deadline-heading" className="space-y-2">
@@ -149,30 +140,10 @@ export function MyYutaiView() {
         </section>
       )}
 
-      {watchList.length > 0 && (
-        <section aria-labelledby="watch-heading" className="space-y-3">
-          <h2 id="watch-heading" className="text-base font-bold">候補({watchList.length}銘柄)</h2>
-          <ul className="space-y-2">
-            {watchList.map((y) => (
-              <StockLine
-                key={y.code}
-                y={y}
-                action={
-                  <span className="flex flex-col gap-1">
-                    <button type="button" className={btn} onClick={() => toggleHeld(y.code)}>保有中にする</button>
-                    <button type="button" className={btn} onClick={() => toggleWatch(y.code)}>候補から外す</button>
-                  </span>
-                }
-              />
-            ))}
-          </ul>
-        </section>
-      )}
-
       <section aria-labelledby="backup-heading" className="space-y-2 rounded-xl border border-border p-4">
         <h2 id="backup-heading" className="text-base font-bold">バックアップ・機種変更</h2>
         <p className="text-xs text-muted-foreground">
-          保有中・候補・「興味なし」の一覧をJSONファイルに書き出し、別の端末やブラウザで読み込めます。読み込むと、この端末の内容は置き換わります。
+          保有中・お気に入り・見送り・「興味なし」の一覧をJSONファイルに書き出し、別の端末やブラウザで読み込めます。読み込むと、この端末の内容は置き換わります。
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={btn} onClick={exportJson}>JSONで書き出す</button>

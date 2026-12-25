@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { FavoriteCount } from "@/components/my/FavoriteControls";
 import { NavLink } from "@/components/NavLink";
 
 // ヘッダーに常設する導線。「やり直す」(診断条件のリセット)は入力内容を消す操作なので
@@ -13,7 +14,7 @@ const NAV_ITEMS = [
   { href: "/stocks", label: "銘柄一覧" },
   { href: "/articles", label: "記事" },
   { href: "/guide", label: "ガイド" },
-  { href: "/my", label: "マイ優待" },
+  { href: "/my", label: "お気に入り" },
 ] as const;
 
 /**
@@ -39,6 +40,7 @@ export function AppHeader() {
               className="relative whitespace-nowrap text-xs text-muted-foreground transition-colors before:absolute before:-inset-y-1 before:-inset-x-1 before:content-[''] hover:text-foreground aria-[current=page]:font-bold aria-[current=page]:text-foreground"
             >
               {label}
+              {href === "/my" && <FavoriteCount />}
             </NavLink>
           ))}
         </nav>
@@ -60,6 +62,7 @@ export function AppHeader() {
                 <li key={href}>
                   <NavLink href={href} className="block min-h-11 rounded-lg px-3 py-3 text-sm hover:bg-muted/50 aria-[current=page]:bg-muted aria-[current=page]:font-bold">
                     {label}
+                    {href === "/my" && <FavoriteCount />}
                   </NavLink>
                 </li>
               ))}
