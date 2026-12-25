@@ -167,7 +167,7 @@ export function HighYieldTraitsBody() {
       </Section>
       <Section id="reading" title="数字から読み取れること">
         <P>
-          利回りの上位は、必要投資額が30万円未満の銘柄が{fmtPct(d.traits[3].top)}を占め、それ以外の群の{fmtPct(d.traits[3].rest)}を大きく上回ります。
+          利回りの上位は、必要投資額が30万円未満の銘柄が{fmtPct(d.traits[3].top)}を占め、それ以外の群の{fmtPct(d.traits[3].rest)}を{d.traits[3].top > d.traits[3].rest ? "上回ります" : "下回るか同じ水準です"}。
           必要投資額の中央値は上位が{fmtYen(d.topMedianInvestment)}、それ以外が{fmtYen(d.restMedianInvestment)}、年間価値の中央値は上位が{fmtYen(d.topMedianValue)}、それ以外が{fmtYen(d.restMedianValue)}です。
           利回りの差は、年間価値の差(上位がそれ以外の{fmtX(d.topMedianValue, d.restMedianValue)}倍)と、
           必要投資額の差(それ以外が上位の{fmtX(d.restMedianInvestment, d.topMedianInvestment)}倍)の両方から生まれており、

@@ -1,3 +1,4 @@
+import { HOLIDAY_YEARS } from "@/lib/trading-calendar";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
@@ -180,16 +181,8 @@ export default function AboutPage() {
               この場合は「⚠ 参考情報」と表示し、検証済みには数えません。公式資料に記載のない事項(継続保有の判定方法など)は推測で補わず、「確認できていない」と表示します。
             </li>
             <li>
-              <strong className="text-foreground">全件の照合</strong>: 2026年11月11日に収録全銘柄を照合し直しました。適時開示(2026年8月〜11月の優待関連の開示)と証券会社の優待情報を突き合わせ、
-              廃止の反映や「優待なし」の誤記の修正を行い、あわせて直近1年の株式分割・併合の開示を確認して必要株数と必要投資額を点検しました。
-            </li>
-            <li>
-              <strong className="text-foreground">週次の自動点検</strong>: 毎週日曜21時に、全銘柄の株価の取得(必要投資額・利回りの更新)と、適時開示から「優待」を含む開示の検出を自動で行います。
-              優待の内容は自動では書き換えず、検出した開示を運営者が読んで反映します。株式分割・併合を検出した銘柄は、必要株数を確認するまで株価の更新を保留します。
-            </li>
-            <li>
-              <strong className="text-foreground">手動のローテーション確認</strong>: 自動検出では拾えない変更(「優待」という語を含まない開示や、自社サイトのみでの告知)に備えて、
-              確認日の古い銘柄から順に優待制度の継続・変更を確認しています。
+              <strong className="text-foreground">週次の照合と株価更新</strong>: 毎週土曜に、全銘柄の優待内容の照合と株価(必要投資額・利回り)の更新を行い、変更内容を確認してから反映します。
+              公式資料で確認できなかった銘柄は、確認元の区分と確認日を変えません。株式分割・併合があった銘柄は、必要株数を開示で確認します。
             </li>
             <li>
               <strong className="text-foreground">記録の公開</strong>: 反映した新設・変更・廃止と、掲載内容の修正は<Link href="/changelog" className="text-primary underline">更新履歴</Link>に日付つきで公開しています(現在{CHANGELOG.length}件)。
@@ -229,8 +222,8 @@ export default function AboutPage() {
         <section className="space-y-3 text-sm leading-relaxed">
           <h2 className="font-bold text-base text-foreground">更新頻度</h2>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-            <li>株価(必要投資額・優待利回り): 週1回(日曜21時の自動処理)。名古屋証券取引所のみに上場している銘柄など自動取得できない銘柄は手動で確認し、「自動更新対象外」と表示します。</li>
-            <li>優待内容: 適時開示の週次検出と、確認日の古い銘柄からのローテーション確認で随時。各銘柄の確認日は銘柄ページに表示しています。</li>
+            <li>株価(必要投資額・優待利回り): 毎週土曜に更新。名古屋証券取引所のみに上場している銘柄など自動取得できない銘柄は手動で確認し、「自動更新対象外」と表示します。</li>
+            <li>優待内容: 毎週土曜に照合。各銘柄の確認日は銘柄ページに表示しています。</li>
             <li>銘柄ページの「初回受取見込み」「受け取るまでの流れ」: 今日の日付から計算するため、12時間ごとに再計算します。</li>
           </ul>
         </section>
@@ -241,7 +234,7 @@ export default function AboutPage() {
             <li>確認日より後に発表された変更は、反映されるまで掲載内容と異なる場合があります。</li>
             <li>参考情報の銘柄({DATA_STATS.activeReference}銘柄)は企業の一次情報で確認していません。</li>
             <li>年間優待価値のうち{DATA_STATS.valueEstimated}銘柄は、公式資料に金額の記載がない優待を当サイトの換算ルールで試算した値です(<Link href="/method#annual-value" className="text-primary underline">算出方法</Link>)。</li>
-            <li>権利付最終日は東証(JPX)公式の休業日一覧(2026〜2027年分)をもとに計算しています。対象期間外の年は土日のみを除いた概算です。</li>
+            <li>権利付最終日は東証(JPX)公式の休業日一覧({HOLIDAY_YEARS}年分)をもとに計算しています。対象期間外の年は土日と年末年始のみを除いた概算です。</li>
             <li>優待の発送時期は、個別に記録している{YUTAI_LIST.filter((y) => hasActiveYutai(y) && y.receiptLagMonths !== undefined).length}銘柄を除き、基準日から3ヶ月後という目安で概算しています。</li>
             <li>優待券の有効期限・利用できる店舗の範囲・併用の可否などの利用条件は掲載していません。</li>
           </ul>
@@ -343,7 +336,7 @@ export default function AboutPage() {
         </section>
 
         <p className="text-xs text-muted-foreground pt-2">
-          ページ更新日: 2026年12月10日
+          ページ更新日: 2026年12月24日
         </p>
       </div>
     </div>

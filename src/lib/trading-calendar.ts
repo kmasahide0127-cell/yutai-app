@@ -6,6 +6,9 @@ const HOLIDAYS = new Set<string>(holidayData.holidays.map((h) => h.date));
 const PERIOD_START = holidayData.periodStart;
 const PERIOD_END = holidayData.periodEnd;
 
+/** 休業日データが対象とする年の範囲(本文の表示用。データ更新に追従させる) */
+export const HOLIDAY_YEARS = `${PERIOD_START.slice(0, 4)}〜${PERIOD_END.slice(0, 4)}`;
+
 /** YYYY-MM-DD(ローカル日付。toISOString はUTCにずれるため使わない) */
 function ymd(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -13,7 +16,7 @@ function ymd(d: Date): string {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-/** 休業日データの対象期間内か。期間外の日付は土日のみ除外した「概算」になる */
+/** 休業日データの対象期間内か。期間外の日付は土日と年末年始のみ除外した「概算」になる */
 export function isCoveredByHolidayData(d: Date): boolean {
   const s = ymd(d);
   return s >= PERIOD_START && s <= PERIOD_END;
@@ -23,6 +26,9 @@ export function isCoveredByHolidayData(d: Date): boolean {
 export function isBusinessDay(d: Date): boolean {
   const day = d.getDay();
   if (day === 0 || day === 6) return false;
+  // 年末年始(12/31〜1/3)は毎年の休業日。休業日データの期間外でも除外しないと、12月の権利付最終日が後ろにずれる
+  const md = ymd(d).slice(5);
+  if (md === "12-31" || md <= "01-03") return false;
   return !HOLIDAYS.has(ymd(d));
 }
 

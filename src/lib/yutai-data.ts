@@ -472,7 +472,7 @@ export const YUTAI_LIST: Yutai[] = [
 export type { Yutai };
 
 // 最終データ更新日(UI表示用)
-export const DATA_LAST_UPDATED = "2026-12-16";
+export const DATA_LAST_UPDATED = "2026-12-24";
 
 // ── 掲載状態の判定 ────────────────────────────────────────────
 // 「収録」と「優待を実施中」を区別する。YUTAI_LIST には商品名検索で「優待なし」と
