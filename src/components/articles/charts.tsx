@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import type { Yutai } from "@/lib/yutai-data";
+import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 
 export function fmtYen(n: number | null): string {
   return n === null ? "—" : `${Math.round(n).toLocaleString("ja-JP")}円`;
@@ -93,7 +94,7 @@ export function SourceBox({ examples, extra }: { examples: Yutai[]; extra?: Reac
       <p className="font-semibold text-foreground">出典</p>
       <p>
         集計の元は、当サイトの銘柄データ(優待内容・必要株数・権利確定月・継続保有条件は企業のIRページ・公式優待ページ・適時開示、
-        または証券会社の優待ページで照合、必要投資額は週次で取得した株価から計算)です。
+        または証券会社の優待ページで照合、必要投資額は表示した日付の終値から計算。最新とは限りません)です。
         照合の手順は<Link href="/about" className="text-primary underline">このサイトについて</Link>、
         年間価値・利回りの定義は<Link href="/method" className="text-primary underline">算出方法</Link>、
         反映した変更の記録は<Link href="/changelog" className="text-primary underline">更新履歴</Link>にあります。
@@ -122,7 +123,7 @@ export function SourceBox({ examples, extra }: { examples: Yutai[]; extra?: Reac
                       <Link prefetch={false} href={`/stocks/${y.code}`} className="text-primary underline">{y.name}({y.code})</Link>
                     </th>
                     <td className="py-1 pr-2 tabular-nums">{y.minShares.toLocaleString("ja-JP")}株</td>
-                    <td className="py-1 pr-2 tabular-nums">{fmtYen(y.approxInvestment)}</td>
+                    <td className="py-1 pr-2 tabular-nums">{fmtYen(y.approxInvestment)}<span className="block text-[11px] text-muted-foreground">{formatPriceBasisDate(y)}</span></td>
                     <td className="py-1 pr-2 tabular-nums">{y.annualValue > 0 ? `${fmtYen(y.annualValue)}${y.annualValueIsEstimate ? "(試算)" : ""}` : "—"}</td>
                     <td className="py-1 pr-2 tabular-nums">{y.annualValue > 0 ? fmtPct(y.yieldPercent, 2) : "—"}</td>
                     <td className="py-1 pr-2">{y.rightsMonths.map((m) => `${m}月`).join("・")}</td>

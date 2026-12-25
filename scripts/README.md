@@ -71,8 +71,9 @@ python -m fetch.fetch_financials --limit 0
 
 ## 週次自動更新(GitHub Actions)
 
-`.github/workflows/weekly-data-update.yml` が毎週日曜21:00 JSTに自動実行される
-(手動実行は Actions タブから workflow_dispatch でも可能)。APIキーは不要
+`.github/workflows/weekly-data-update.yml` は毎週日曜21:00 JSTの定期実行と手動実行(workflow_dispatch)を持つ。
+**2026-12-25 から株価の取得(下の1)は定期実行を停止し、手動実行のときだけ動く**(yfinance はブラウザを装うため)。
+また同日時点で、このワークフローは GitHub の画面で手動で無効化されている(disabled_manually)。APIキーは不要
 (yfinance・やのしんTDnet WEB-APIともに無料・無認証のため、GitHub Secretsの設定は不要)。
 
 1. `fetch.update_stock_prices` で全銘柄の現在株価を取得し、`yutai-data.ts` の
@@ -80,6 +81,7 @@ python -m fetch.fetch_financials --limit 0
 2. `fetch.check_yutai_disclosures` で直近1週間のTDnet適時開示から「優待」を含む
    開示を検出し、PR本文で報告(内容は自動反映しない。人間またはClaudeセッションが
    開示資料を読んで `yutai-data.ts` を手動修正する)
+   定期実行では結果を実行のサマリー画面に出す
 3. 変更を Pull Request として作成(直接 main へはpushしない。price_update_summary.md
    や検出された開示一覧はPR本文に記載され、マージ前にレビューできる)
 

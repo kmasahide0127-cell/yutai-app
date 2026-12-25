@@ -202,6 +202,11 @@ export function formatOneTimeBenefits(yutai: Yutai): string | null {
     .join(" / ");
 }
 
+/** 年換算できない優待の、年間価値の代わりに出す文言(単発優待は内容、算出の根拠がないものは「算出不可」) */
+export function formatNonAnnualBenefit(yutai: Yutai): string | null {
+  return yutai.annualValueUnavailable ? "年間価値は算出不可" : formatOneTimeBenefits(yutai);
+}
+
 // ── 廃止フラグ ────────────────────────────────────────────────
 
 /** status 未指定の銘柄は active 扱い(既存データを書き換えずに済ませるため) */

@@ -9,6 +9,7 @@ import { buildBackup, parseBackup } from "@/lib/my-yutai";
 import { summarizeHoldings, upcomingDeadlines } from "@/lib/my-yutai-schedule";
 import { formatYieldPercent } from "@/lib/yield-display";
 import type { Yutai } from "@/lib/yutai-types";
+import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 
 const yen = (n: number) => `${n.toLocaleString("ja-JP")}円`;
 const BY_CODE = new Map(YUTAI_LIST.map((y) => [y.code, y]));
@@ -23,7 +24,7 @@ function StockLine({ y, action }: { y: Yutai; action: React.ReactNode }) {
         </Link>
         <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
           {hasActiveYutai(y)
-            ? `年間 ${yen(y.annualValue)} / 利回り ${formatYieldPercent(y)} / 必要投資額 ${yen(y.approxInvestment)} / ${y.rightsMonths.map((m) => `${m}月`).join("・")}確定`
+            ? `${y.annualValueUnavailable ? "年間価値は算出不可" : `年間 ${yen(y.annualValue)}`} / 利回り ${formatYieldPercent(y)} / 必要投資額 ${yen(y.approxInvestment)}(${formatPriceBasisDate(y)}) / ${y.rightsMonths.map((m) => `${m}月`).join("・")}確定`
             : "現在は優待を実施していません(廃止・上場廃止など)"}
         </p>
       </div>

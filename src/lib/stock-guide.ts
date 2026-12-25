@@ -26,7 +26,7 @@ import {
 } from "@/lib/matching";
 import {
   estimateFirstReceipt,
-  formatOneTimeBenefits,
+  formatNonAnnualBenefit,
   getAbolishedNotice,
   rightsLastTradingDay,
   type YearMonth,
@@ -112,7 +112,7 @@ export function buildShareTiers(yutai: Yutai): ShareTierRow[] {
   const perShare = yutai.minShares > 0 ? yutai.approxInvestment / yutai.minShares : 0;
   const baseValue = isAnnualizedYutai(yutai)
     ? `${yen(yutai.annualValue)}${yutai.annualValueIsEstimate ? "(当サイト試算)" : ""}`
-    : formatOneTimeBenefits(yutai) ?? "—";
+    : formatNonAnnualBenefit(yutai) ?? "—";
   const sentences = splitSentences(yutai.description);
   // 最低株数の行の内容: 「{最低株数}株以上」を含む文があればそれ、なければ先頭の文
   const minLabel = new RegExp(`(^|[^0-9,])${yutai.minShares.toLocaleString("ja-JP")}株|(^|[^0-9,])${yutai.minShares}株`);
@@ -431,7 +431,7 @@ export function getCategoryAlternatives(yutai: Yutai, yutaiList: Yutai[], limit 
     const parts = [
       `必要投資額 ${yen(y.approxInvestment)}${active ? `(本銘柄より${signedYen(y.approxInvestment - yutai.approxInvestment)})` : ""}`,
       `権利確定 ${monthList(y.rightsMonths)}${active ? (sameMonth ? "(本銘柄と重なる月あり)" : "(本銘柄と別の月)") : ""}`,
-      `年間 ${yen(y.annualValue)}${y.annualValueIsEstimate ? "(試算)" : ""}`,
+      y.annualValueUnavailable ? "年間価値は算出不可" : `年間 ${yen(y.annualValue)}${y.annualValueIsEstimate ? "(試算)" : ""}`,
     ];
     if (y.holdingRequirement) parts.push(`${y.holdingRequirement}の継続保有が条件`);
     return { yutai: y, expense: pool.expense, slug: EXPENSE_CATEGORY_SLUGS[pool.expense], line: parts.join(" / ") };

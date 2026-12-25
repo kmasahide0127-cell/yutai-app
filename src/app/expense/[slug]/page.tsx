@@ -10,7 +10,7 @@ import {
   getExpenseCategoryBySlug,
   getYutaiForExpenseCategory,
 } from "@/lib/matching";
-import { formatOneTimeBenefits } from "@/lib/product-search";
+import { formatNonAnnualBenefit } from "@/lib/product-search";
 import { AppHeader } from "@/components/AppHeader";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -19,6 +19,7 @@ import AffiliateBanner from "@/components/AffiliateBanner";
 import { serializeJsonLd } from "@/lib/utils";
 import { buildExpenseCategoryOverview } from "@/lib/category-commentary";
 import { buildCategoryFaq, buildModelCase, buildSelectionPoints } from "@/lib/category-guide";
+import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 
 // 収録外の slug はビルド時に 404 として確定させ、アクセスのたびにサーバーで生成しない
 export const dynamicParams = false;
@@ -253,7 +254,7 @@ export default async function ExpenseCategoryPage({
                         )}
                       </td>
                       <td className="px-3 py-2">{formatMonths(y.rightsMonths)}</td>
-                      <td className="px-3 py-2 tabular-nums">{formatYen(y.approxInvestment)}</td>
+                      <td className="px-3 py-2 tabular-nums">{formatYen(y.approxInvestment)}<span className="block text-[11px] text-muted-foreground">{formatPriceBasisDate(y)}</span></td>
                       <td className="px-3 py-2 tabular-nums">
                         {formatYen(y.annualValue)}
                         {y.annualValueIsEstimate ? "(試算)" : ""}
@@ -307,7 +308,7 @@ export default async function ExpenseCategoryPage({
                       <p className="text-xs text-muted-foreground mt-1">
                         {isAnnualizedYutai(yutai)
                           ? `年間 ${formatYen(yutai.annualValue)}`
-                          : formatOneTimeBenefits(yutai)}{" "}
+                          : formatNonAnnualBenefit(yutai)}{" "}
                         / 権利確定: {formatMonths(yutai.rightsMonths)}
                       </p>
                       {yutai.description && (
@@ -368,7 +369,7 @@ export default async function ExpenseCategoryPage({
                     </div>
                     <span className="text-xs text-muted-foreground">
                       {formatMonths(yutai.rightsMonths)}確定 ·{" "}
-                      {isAnnualizedYutai(yutai) ? `年${formatYen(yutai.annualValue)}` : formatOneTimeBenefits(yutai)}
+                      {isAnnualizedYutai(yutai) ? `年${formatYen(yutai.annualValue)}` : formatNonAnnualBenefit(yutai)}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

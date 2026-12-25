@@ -5,6 +5,7 @@ import { formatYieldPercent } from "@/lib/yield-display";
 import { hasHoldingCondition } from "@/lib/stock-list-filters";
 import { serializeJsonLd } from "@/lib/utils";
 import type { LandingPage } from "@/lib/landing-data";
+import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 
 type Sibling = { href: string; label: string };
 
@@ -62,7 +63,7 @@ export function LandingView({ page, siblings, siblingsTitle }: { page: LandingPa
                     {y.name} <span className="text-xs text-muted-foreground tabular-nums">({y.code})</span>
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                    年間 {y.annualValue.toLocaleString("ja-JP")}円 / 利回り {formatYieldPercent(y)} / 必要投資額 {y.approxInvestment.toLocaleString("ja-JP")}円 / {y.minShares.toLocaleString("ja-JP")}株〜
+                    年間 {y.annualValue.toLocaleString("ja-JP")}円 / 利回り {formatYieldPercent(y)} / 必要投資額 {y.approxInvestment.toLocaleString("ja-JP")}円({formatPriceBasisDate(y)}) / {y.minShares.toLocaleString("ja-JP")}株〜
                   </p>
                   <p className="text-xs text-muted-foreground tabular-nums">
                     {y.rightsMonths.map((m) => `${m}月`).join("・")}確定 / {hasHoldingCondition(y) ? "継続保有条件あり" : "継続保有条件なし"}

@@ -30,6 +30,7 @@ import type { VehicleType } from "@/store/onboarding-store";
 import { useDismissedStore } from "@/store/dismissed-store";
 import { useMyYutaiStore } from "@/store/my-yutai-store";
 import { YUTAI_LIST, DATA_LAST_UPDATED, isVerifiedYutai, type Yutai } from "@/lib/yutai-data";
+import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 
 const ALL_PREFERENCE_TAGS_FLAT = Object.values(PREFERENCE_TAGS).flat();
 
@@ -590,6 +591,7 @@ export function ResultsClient({
                               <div className="mt-0.5 flex shrink-0 items-center gap-1">
                                 <span className="text-xs tabular-nums text-muted-foreground">
                                   {formatYen(entry.yutai.approxInvestment)}
+{/* 株価の日付 */}<span className="block text-[11px] font-normal text-muted-foreground">{formatPriceBasisDate(entry.yutai)}</span>
                                 </span>
                                 <button
                                   type="button"
@@ -669,6 +671,7 @@ export function ResultsClient({
                             </span>
                             <span className="shrink-0 tabular-nums text-muted-foreground">
                               {formatYen(yutai.approxInvestment)}
+{/* 株価の日付 */}<span className="block text-[11px] font-normal text-muted-foreground">{formatPriceBasisDate(yutai)}</span>
                             </span>
                           </li>
                         ))}
@@ -903,7 +906,8 @@ export function ResultsClient({
                         <div className="grid grid-cols-2 gap-3 text-sm">
                           <div>
                             <p className="text-xs text-muted-foreground">必要投資額</p>
-                            <p className="font-semibold tabular-nums">{formatYen(yutai.approxInvestment)}</p>
+                            <p className="font-semibold tabular-nums">{formatYen(yutai.approxInvestment)}
+{/* 株価の日付 */}<span className="block text-[11px] font-normal text-muted-foreground">{formatPriceBasisDate(yutai)}</span></p>
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground">優待利回り</p>

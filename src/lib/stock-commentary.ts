@@ -127,6 +127,8 @@ export function buildStockCommentary(yutai: Yutai, yutaiList: Yutai[]): StockCom
             ? `公式資料に金額の記載がない優待のため、年間${yen(yutai.annualValue)}相当という値は当サイトの換算ルールによる試算です。`
             : `受け取れる優待を1年分に換算すると${yen(yutai.annualValue)}相当になります。`,
         );
+      } else if (yutai.annualValueUnavailable) {
+        s.push("金額にできる根拠がないため、年間優待価値と優待利回りは算出していません。");
       } else if (yutai.oneTimeBenefits && yutai.oneTimeBenefits.length > 0) {
         const parts = yutai.oneTimeBenefits.map((b) => `${b.afterYears}年到達時に${yen(b.value)}相当`);
         s.push(`毎年もらえる優待ではなく、継続保有の節目(${parts.join("、")})に1回ずつ受け取る形式です。`);

@@ -180,7 +180,7 @@ export function StocksListView({ query }: { query: StocksQuery }) {
           {/* トップの件数と食い違って見えないよう、収録件数の内訳を明示する */}
           <p className="text-xs text-muted-foreground">
             収録{DATA_STATS.total}件の内訳: 優待実施中{DATA_STATS.active}銘柄
-            (年間優待価値を算出できる{DATA_STATS.annualized}銘柄+継続保有で単発の優待{DATA_STATS.oneTimeOnly}銘柄)
+            (年間優待価値を算出できる{DATA_STATS.annualized}銘柄+年間価値を算出していない{DATA_STATS.oneTimeOnly}銘柄)
             / 優待廃止・上場廃止{DATA_STATS.abolished}件 / 優待なし{DATA_STATS.noYutai}件
             (商品名検索で「優待なし」と案内するためにのみ収録。一覧には表示しません)
           </p>
@@ -323,13 +323,13 @@ export function StocksListView({ query }: { query: StocksQuery }) {
                     年間 {formatYen(yutai.annualValue)} / 利回り {formatYieldPercent(yutai)} / {yutai.rightsMonths.map((m) => `${m}月`).join("・")}確定
                   </p>
                   <p>
-                    必要投資額 {formatYen(yutai.approxInvestment)} / {yutai.minShares.toLocaleString()}株〜 /{" "}
+                    必要投資額 {formatYen(yutai.approxInvestment)}({formatPriceBasisDate(yutai)}) / {yutai.minShares.toLocaleString()}株〜 /{" "}
                     {hasHoldingCondition(yutai) ? `継続保有条件あり${yutai.holdingRequirement ? `(${yutai.holdingRequirement})` : ""}` : "継続保有条件なし"}
                   </p>
                   {yutai.yieldPercent > YIELD_BASIS_THRESHOLD && (
                     <p>
                       算出根拠: 年間優待価値 {formatYen(yutai.annualValue)} ÷ 必要投資額 {formatYen(yutai.approxInvestment)}
-                      (株価基準日 {formatPriceBasisDate(yutai)}・{yutai.minShares}株)
+                      (株価 {formatPriceBasisDate(yutai)}・{yutai.minShares}株)
                     </p>
                   )}
                 </div>
@@ -341,10 +341,10 @@ export function StocksListView({ query }: { query: StocksQuery }) {
         {oneTimeYutai.length > 0 && (
           <section className="space-y-2" aria-labelledby="onetime-heading">
             <h2 id="onetime-heading" className="text-base font-bold">
-              継続保有で1回だけもらえる優待({oneTimeYutai.length}銘柄)
+              年間価値を算出していない優待({oneTimeYutai.length}銘柄)
             </h2>
             <p className="text-xs text-muted-foreground">
-              保有年数の到達時に1回ずつ進呈される優待です。毎年もらえるものではないため、
+              保有年数の到達時に1回ずつ進呈される優待(毎年ではありません)と、金額にできる根拠がなく「算出不可」とした優待です。
               年間優待価値・優待利回りは算出せず、上の一覧とは分けて表示しています。
             </p>
             <div className="space-y-2">

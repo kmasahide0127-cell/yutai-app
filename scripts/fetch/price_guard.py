@@ -51,6 +51,23 @@ def _is_large(ratio: float) -> bool:
     return ratio >= GUARD_RATIO or ratio <= 1 / GUARD_RATIO
 
 
+def split_explains(
+    old_investment: int,
+    new_investment: int,
+    old_min_shares: int,
+    new_min_shares: int,
+    split: ConfirmedSplit,
+) -> bool:
+    """分割で説明できる額 = 前回額 × (株数の比) ÷ 分割比率。そこから2倍・半分以内なら説明できる。"""
+    expected = old_investment * new_min_shares / old_min_shares / split.ratio
+    return (
+        new_min_shares == split.min_shares_after
+        and old_min_shares in (split.min_shares_before, split.min_shares_after)
+        and expected > 0
+        and not _is_large(new_investment / expected)
+    )
+
+
 def decide_investment(
     price: float,
     min_shares: int,
@@ -74,11 +91,11 @@ def decide_investment(
     if old_investment <= 0 or not _is_large(new_investment / old_investment):
         return new_investment, ""
 
-    if split is not None:
-        # 分割で説明できる額 = 前回額 × (株数の比) ÷ 分割比率
-        expected = old_investment * split.min_shares_after / split.min_shares_before / split.ratio
-        if expected > 0 and not _is_large(new_investment / expected):
-            return new_investment, ""
+    # このスクリプトは minShares を変えないので、株数の比は分割の記録(前→後)を使う
+    if split is not None and split_explains(
+        old_investment, new_investment, split.min_shares_before, split.min_shares_after, split
+    ):
+        return new_investment, ""
 
     return None, (
         f"必要投資額が {old_investment:,}円 → {new_investment:,}円"

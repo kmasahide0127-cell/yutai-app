@@ -26,6 +26,9 @@ export type Yutai = {
   // annualValue は当サイトの換算ルールによる試算。銘柄ページで /method#annual-value へのリンクつきで明示する。
   // 「検証済み」の判定には使わない(年間価値は公式資料で確認できる事実ではないため)。
   annualValueIsEstimate?: boolean;
+  // true = 優待は実施中だが、年間価値を金額にできる根拠がない(割引率が非公開など)。
+  // annualValue / yieldPercent は 0 で保存し、画面には「算出不可」と出す(0円・0%とは表示しない)。
+  annualValueUnavailable?: boolean;
   yieldPercent: number;
   description: string;
   rightsMonths: number[];

@@ -3,13 +3,14 @@ import Link from "next/link";
 import type { Yutai } from "@/lib/yutai-data";
 import { isAnnualizedYutai } from "@/lib/yutai-data";
 import {
-  formatOneTimeBenefits,
+  formatNonAnnualBenefit,
   getAbolishedNotice,
   getHoldingRequirementNotice,
   isAbolished,
   type FirstReceiptEstimate,
 } from "@/lib/product-search";
 import { cn } from "@/lib/utils";
+import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 
 /** 廃止済み銘柄のバッジ。一覧・検索結果で active と視覚的に区別するために使う */
 export function AbolishedBadge() {
@@ -105,14 +106,14 @@ export function StockResultCard({
           ) : isAnnualizedYutai(yutai) ? (
             <p className="text-xs tabular-nums text-muted-foreground">
               年間 {yutai.annualValue.toLocaleString()}円相当 / 必要投資額 約
-              {yutai.approxInvestment.toLocaleString()}円 / 利回り {formatYieldPercent(yutai)}
+              {yutai.approxInvestment.toLocaleString()}円({formatPriceBasisDate(yutai)}) / 利回り {formatYieldPercent(yutai)}
               {yutai.holdingRequirement ? ` / ${yutai.holdingRequirement}の継続保有が条件` : ""}
             </p>
           ) : (
             // 単発優待は毎年もらえないため年換算・利回りを出さない
             <p className="text-xs tabular-nums text-muted-foreground">
-              {formatOneTimeBenefits(yutai)}(毎年ではありません・利回り算出対象外) / 必要投資額 約
-              {yutai.approxInvestment.toLocaleString()}円
+              {formatNonAnnualBenefit(yutai)}{yutai.annualValueUnavailable ? "" : "(毎年ではありません・利回り算出対象外)"} / 必要投資額 約
+              {yutai.approxInvestment.toLocaleString()}円({formatPriceBasisDate(yutai)})
             </p>
           )}
 

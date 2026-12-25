@@ -75,15 +75,23 @@ SPLIT_LIKE_RATIO = 1.8
 Split = tuple[date, float]
 
 
-def fetch_price_and_splits(code: str) -> tuple[float | None, list[Split]]:
+def fetch_price_and_splits(code: str) -> tuple[float | None, list[Split], date | None]:
+    """(直近の終値, 分割履歴, 終値の日付) を返す。画面に「◯月◯日終値」と出すため日付も取る。"""
     import time
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone(timedelta(hours=9)))
 
     suffix = EXCHANGE_SUFFIX_OVERRIDES.get(code, ".T")
     ticker = f"{code}{suffix}"
     for attempt in range(RETRY_COUNT):
         try:
             t = yf.Ticker(ticker)
-            price = t.fast_info.last_price
+            close = t.history(period="1mo", auto_adjust=False)["Close"].dropna()
+            # 取引時間中の当日の値は終値ではないので除く
+            if len(close) and close.index[-1].date() == now.date() and now.hour < 16:
+                close = close.iloc[:-1]
+            price = float(close.iloc[-1]) if len(close) else None
             if price and price > 0:
                 splits: list[Split] = []
                 try:
@@ -92,12 +100,12 @@ def fetch_price_and_splits(code: str) -> tuple[float | None, list[Split]]:
                 except Exception:
                     # 分割履歴だけ取れない場合は空扱い(株価の大幅変動の警告で補う)
                     pass
-                return float(price), splits
+                return price, splits, close.index[-1].date()
         except Exception:
             pass
         if attempt < RETRY_COUNT - 1:
             time.sleep(RETRY_SLEEP_SECONDS)
-    return None, []
+    return None, [], None
 
 
 def format_ratio(ratio: float) -> str:
@@ -129,10 +137,12 @@ def main() -> int:
     print(f"{len(unique_codes)}銘柄の株価を取得します...", file=sys.stderr)
     prices: dict[str, float] = {}
     splits_by_code: dict[str, list[Split]] = {}
+    close_dates: dict[str, date] = {}
     failed: list[str] = []
     for i, code in enumerate(unique_codes):
-        price, splits = fetch_price_and_splits(code)
+        price, splits, close_date = fetch_price_and_splits(code)
         if price is not None:
+            close_dates[code] = close_date
             prices[code] = price
             splits_by_code[code] = splits
         else:
@@ -193,7 +203,7 @@ def main() -> int:
             continue
 
         new_investment, reason = decide_investment(
-            price, min_shares, old_investment, confirmed, date.fromisoformat(today)
+            price, min_shares, old_investment, confirmed, close_dates[m_code.group(1)]
         )
         if new_investment is None:
             guarded.append(f"{label}: {reason}")
@@ -225,13 +235,14 @@ def main() -> int:
         )
 
         new_line = line
+        price_date = close_dates[m_code.group(1)].isoformat()
         new_line = re.sub(r"approxInvestment: \d+", f"approxInvestment: {new_investment}", new_line, count=1)
         new_line = re.sub(r"yieldPercent: [\d.]+", f"yieldPercent: {new_yield}", new_line, count=1)
         # lastVerified(内容の検証日)には触れない。priceUpdatedAt のみ更新/追加する。
         if re.search(r'priceUpdatedAt: "[\d-]+"', new_line):
-            new_line = re.sub(r'priceUpdatedAt: "[\d-]+"', f'priceUpdatedAt: "{today}"', new_line, count=1)
+            new_line = re.sub(r'priceUpdatedAt: "[\d-]+"', f'priceUpdatedAt: "{price_date}"', new_line, count=1)
         else:
-            new_line = re.sub(r'(lastVerified: "[\d-]+")', rf'\1, priceUpdatedAt: "{today}"', new_line, count=1)
+            new_line = re.sub(r'(lastVerified: "[\d-]+")', rf'\1, priceUpdatedAt: "{price_date}"', new_line, count=1)
         out_lines.append(new_line)
         updated_names.append(m_name.group(1))
 

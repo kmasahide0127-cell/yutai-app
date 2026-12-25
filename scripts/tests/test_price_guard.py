@@ -79,7 +79,7 @@ class MainTest(unittest.TestCase):
             with mock.patch.object(u, "YUTAI_DATA_PATH", path), \
                     mock.patch.object(u, "SUMMARY_PATH", summary), \
                     mock.patch.object(u, "date", Before), \
-                    mock.patch.object(u, "fetch_price_and_splits", lambda c: (prices[c], [])):
+                    mock.patch.object(u, "fetch_price_and_splits", lambda c: (prices[c], [], date(2026, 12, 25))):
                 u.main()
             out = path.read_text(encoding="utf-8").splitlines(keepends=True)
             self.assertIn("approxInvestment: 707300", out[0])

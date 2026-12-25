@@ -10,6 +10,8 @@ name: 週次データ自動更新
 # - fetch: 外部の pip パッケージと外部データを扱う。リポジトリへの書き込み権限を持たせない
 # - pr:    書き込み権限を持つが、外部パッケージは一切実行せず成果物からPRを作るだけ
 # pip パッケージが侵害されても、書き込み可能なトークンを盗まれたり main を改ざんされたりしない。
+# 2026-12-25: 株価の自動取得(1)は定期実行を停止した。yfinance はブラウザを装ってアクセスするため。
+# 定期実行で動くのは 2) の開示チェックだけで、結果は実行のサマリー画面に出る。
 on:
   schedule:
     - cron: "0 12 * * 0"
@@ -41,12 +43,16 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: 株価データ更新(yutai-data.ts)
+        # 定期実行では株価を取得しない(理由はファイル冒頭)。手動実行のときだけ動く
+        if: github.event_name == 'workflow_dispatch'
         working-directory: scripts
         run: python -m fetch.update_stock_prices
 
       - name: 優待関連の適時開示チェック(TDnet)
         working-directory: scripts
-        run: python -m fetch.check_yutai_disclosures
+        run: |
+          python -m fetch.check_yutai_disclosures
+          cat output/yutai_disclosure_report.md >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -106,7 +112,7 @@ jobs:
           {
             echo "body<<${delimiter}"
             echo "## 株価自動更新"
-            cat weekly-data/scripts/output/price_update_summary.md
+            cat weekly-data/scripts/output/price_update_summary.md 2>/dev/null || echo "株価の自動取得は定期実行を停止しています。"
             echo ""
             cat weekly-data/scripts/output/yutai_disclosure_report.md
             echo ""

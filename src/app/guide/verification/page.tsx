@@ -64,7 +64,7 @@ export default function VerificationGuide() {
         <P>
           銘柄ページには2つの日付があります。<strong className="text-foreground">確認日</strong>は優待の内容を照合した日、
           <strong className="text-foreground">株価基準日</strong>は必要投資額・利回りの計算に使った株価を取得した日です。
-          株価は毎週更新しますが、それによって優待内容が再確認されたことにはなりません。
+          株価は表示した日付の終値で、最新とは限りません。株価を更新しても、優待内容が再確認されたことにはなりません。
           現在の確認日は{recentDates.map(([d, n]) => `${d}が${n}銘柄`).join("、")}などです。
         </P>
       </Section>
