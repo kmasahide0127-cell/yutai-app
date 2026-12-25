@@ -37,17 +37,17 @@
 - 優待の「内容」は手動で照合・更新する(手順は WEEKLY_MAINTENANCE.md)
 
 ### データ処理(Pythonバッチ、`scripts/`)
-- yfinance: 株価を取得して `yutai-data.ts` の投資額・利回りを更新(週次)
+- yfinance: 株価を取得して `yutai-data.ts` の投資額・利回りを更新(定期実行は停止中。手動のみ)
 - やのしんTDnet WEB-API(標準ライブラリの urllib で取得): 優待関連の適時開示を検出して報告(週次)
 - J-Quants API(jquants-api-client)/ pandas: 銘柄一覧・株価・財務の取得スクリプト(手動実行)
-- GitHub Actions (`.github/workflows/weekly-data-update.yml`): 週次実行し、変更をPRとして作成
+- GitHub Actions (`.github/workflows/weekly-data-update.yml`): 変更はPRで作成(状況は WEEKLY_MAINTENANCE.md)
 
 ### テスト
 - Vitest(`npm run test`、監視実行は `npm run test:watch`)
 - テストは `src/lib/__tests__/` に置く。対象は `src/lib` の純粋ロジック(DOM を使うテストは未導入)
 
 ### インフラ
-- Vercel (Next.jsホスティング。main ブランチのみ自動デプロイ)
+- Cloudflare Pages: yutai-match.com は Git 連携の `yutai-match-git` プロジェクトにつながり、**main へのマージで自動的に本番公開される**(マージ前に利用者に確認)。`yutai-match` プロジェクトは yutai-match.pages.dev だけで独自ドメインとは無関係。手動デプロイは通常作業でしない
 - Google AdSense(`src/components/common/AdSenseScript.tsx` / `AdUnit.tsx`、`public/ads.txt`)
 
 ### 未導入(必要になった時点で導入を検討)

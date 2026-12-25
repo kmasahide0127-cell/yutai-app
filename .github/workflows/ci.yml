@@ -16,6 +16,17 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      # 更新スクリプトを通さない直接の書き換えも含め、必要投資額が2倍以上・半分以下になる変更を止める
+      - name: 必要投資額の急な変化の確認
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          git show FETCH_HEAD:src/lib/yutai-data.ts > "$RUNNER_TEMP/base-yutai-data.ts"
+          python3 scripts/check_investment_change.py "$RUNNER_TEMP/base-yutai-data.ts" src/lib/yutai-data.ts
+      - name: Python test
+        working-directory: scripts
+        run: python3 -m unittest discover -s tests
       - name: install
         run: npm ci
       - name: lint

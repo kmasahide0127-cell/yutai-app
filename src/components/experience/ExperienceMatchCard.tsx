@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ExperienceMatch } from "@/lib/experience-matching";
 import { cn } from "@/lib/utils";
+import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 
 /**
  * 体験提案モードの銘柄カード。
@@ -39,7 +40,7 @@ export function ExperienceMatchCard({ match }: { match: ExperienceMatch }) {
           </div>
 
           <p className="text-xs tabular-nums text-muted-foreground">
-            必要投資額 約{yutai.approxInvestment.toLocaleString()}円 / 年間優待価値{" "}
+            必要投資額 約{yutai.approxInvestment.toLocaleString()}円({formatPriceBasisDate(yutai)}) / 年間優待価値{" "}
             {yutai.annualValue.toLocaleString()}円相当
           </p>
 

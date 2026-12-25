@@ -3,24 +3,25 @@
 更新: 2026-12-25
 
 ## コミットとデプロイ
-- PR #47 `chore/data-refresh-2026-12-24` → #48 `fix/dates-and-text-2026-12-24` → `fix/price-guard-and-sources-2026-12-25`(#48を土台)の順にマージする。すべて未マージ、本番未反映
-- 株価更新の保護は main にマージするまで効かない。GitHub Actions は日曜21時(次回 12/27)、Muse の週次PRは土曜21時
+- #47・#48・#49 はマージ済み、本番反映済み。main へのマージは即本番公開(yutai-match-git)
+- #50 はマージ済み、本番反映済み(株価取得の定期実行停止、CI の投資額チェック、7860・2353)
+- 定期更新: GitHub Actions は手動で無効化中。Muse の週次PRは土曜21時台(実行場所は不明)
 
 ## 決定事項
 - "ir" は公式本文で 内容・最低株数と区分・権利確定月・継続保有条件・上場状況 を確認した銘柄だけ。年間価値は判定に含めない
-- 株価更新は、前回比2倍以上/半分以下を `scripts/data/confirmed_splits.json`(適時開示で確認した分割)で説明できなければ更新しない
+- 必要投資額が2倍以上/半分以下になる変更は、確認済みの分割(`confirmed_splits.json`)か最低株数の訂正(`confirmed_corrections.json`、値の完全一致)がなければ CI で失敗
+- 年間価値を金額にできない銘柄は `annualValueUnavailable`(画面は「算出不可」)。7860・2353 が該当
 - 確認記録は .scratch/verify-progress.json(327件: 済281・不一致修正4・未確認42)
 
 ## 未解決
-- 未確認42件(アクセス拒否(403)のサイトは迂回していない)
-- 9731: 2027-01-01 の1→2分割後、QUOカードは200株以上。データは最低100株のまま(保護で株価更新を止め、一覧に出る)。権利落ち日 12/29 以降に要更新
-- 7860: 公式の対象は100株以上だがデータは300株(割引開始の株数)
-- 2353 の年間価値4,000円は最低1,000株当時の試算。割引率が公式に無く再計算できない
-- yfinance はブラウザを装う通信(curl_cffi の impersonate="chrome")をする。扱いは要判断
-- Python のテスト(scripts/tests)は CI で実行していない
+- 9731: 12/29以降に対応(分割後の条件と終値を確認し、登録を外す)
+- GitHub の設定で Actions の PR 作成が不許可(開示チェックを再開するにはワークフローの有効化が必要)
+- yfinance はブラウザを装う(手動実行時)。扱いは要判断
+- 同じ株数の分割(3490型)は、反映後にもう一度割る書き換えを CI で区別できない
+- 未確認42件(403のサイトは迂回していない)
 - 外部リンク: nikkei.com 5件・aeon-kyushu.info が502、takashimaya.co.jp・stgmw.rakuten-sec.co.jp がタイムアウト
 
 ## 注意
-- 作業は ~/dev-work/yutai-app。iCloud 側コピーは編集しない
+- 作業は ~/dev-work/yutai-app。iCloud 側コピーは編集しない(iCloud の CLAUDE.md の手動デプロイ手順は古い)
 - google-adsense-account の meta は main のコードに無い(確認方法は要確認)
 - 未マージの別作業: `feat/site-improvement`、`restore-from-icloud`

@@ -1,0 +1,11 @@
+{
+  "_note": "公式資料で確認した最低株数の誤りの訂正。CI の必要投資額チェックは、前後の値がすべて一致する変更だけを通す。分割・併合は confirmed_splits.json に書く。",
+  "7860": {
+    "minSharesBefore": 300,
+    "investmentBefore": 439200,
+    "minSharesAfter": 100,
+    "investmentAfter": 146400,
+    "sourceUrl": "https://avex.com/jp/ja/ir/stock_bond/benefit/",
+    "confirmedAt": "2026-12-25"
+  }
+}

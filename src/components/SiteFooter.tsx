@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DATA_LAST_UPDATED } from "@/lib/yutai-data";
+import { DATA_LAST_UPDATED, MAIN_PRICE_DATE_LABEL } from "@/lib/yutai-data";
 
 // 全ページ共通のフッター。ルートレイアウトに置き、どのページからも
 // 運営情報(このサイトについて・お問い合わせ)と規約類(利用規約・プライバシーポリシー)、
@@ -65,6 +65,7 @@ export function SiteFooter() {
           </div>
         ))}
       </nav>
+      <p>必要投資額・利回りの株価は表示した日付の終値(多くの銘柄は{MAIN_PRICE_DATE_LABEL})で、最新とは限りません。</p>
       <p>© {new Date().getFullYear()} 優待マッチ | データ取得日: {formatJapaneseDate(DATA_LAST_UPDATED)}</p>
     </footer>
   );

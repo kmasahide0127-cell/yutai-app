@@ -11,7 +11,7 @@ import {
 } from "@/lib/matching";
 import {
   estimateFirstReceipt,
-  formatOneTimeBenefits,
+  formatNonAnnualBenefit,
   getAbolishedNotice,
   getHoldingRequirementNotice,
   isAbolished,
@@ -61,7 +61,7 @@ export async function generateMetadata({
   const rightsStr = yutai.rightsMonths.map((m) => `${m}月`).join("・");
   const brandStr = yutai.brands.slice(0, 3).join("・");
   const abolished = isAbolished(yutai);
-  const oneTimeText = formatOneTimeBenefits(yutai);
+  const oneTimeText = formatNonAnnualBenefit(yutai);
   const valueText = isAnnualizedYutai(yutai)
     ? `年間優待価値${yutai.annualValue.toLocaleString()}円相当${yutai.annualValueIsEstimate ? "(当サイト試算)" : ""}`
     : oneTimeText ?? "";
@@ -121,7 +121,7 @@ export default async function StockDetailPage({
   const delisted = abolished && yutai.abolishedKind === "delisted";
   if (!hasActiveYutai(yutai) && !abolished) notFound();
   const annualized = isAnnualizedYutai(yutai);
-  const oneTimeText = formatOneTimeBenefits(yutai);
+  const oneTimeText = formatNonAnnualBenefit(yutai);
   const holdingNotice = getHoldingRequirementNotice(yutai);
   // PR は確認元(企業IR または 証券会社の優待ページ)で照合済みの実施中銘柄に出す。
   // どこでも照合できていない銘柄(sourceType 未設定)と廃止銘柄のページでは口座開設を促さない。
@@ -275,15 +275,17 @@ export default async function StockDetailPage({
               // 単発優待: 毎年もらえないため年換算・利回りを出さない
               <div className="grid grid-cols-2 gap-3 text-center">
                 <div>
-                  <p className="text-xs text-muted-foreground mb-1">優待(単発・毎年ではありません)</p>
-                  <p className="text-sm font-bold">{oneTimeText}</p>
+                  <p className="text-xs text-muted-foreground mb-1">{yutai.annualValueUnavailable ? "年間優待価値・優待利回り" : "優待(単発・毎年ではありません)"}</p>
+                  <p className="text-sm font-bold">{yutai.annualValueUnavailable ? "算出不可" : oneTimeText}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">必要投資額（目安）</p>
                   <p className="text-lg font-bold tabular-nums">{formatYen(yutai.approxInvestment)}</p>
                 </div>
                 <p className="col-span-2 text-xs text-muted-foreground">
-                  継続保有の到達時に1回ずつ受け取る優待のため、年間優待価値・優待利回りは算出していません。
+                  {yutai.annualValueUnavailable
+                    ? "割引率などが公式に公表されていないか、金額にできる割引がないため、年間優待価値・優待利回りは算出していません。"
+                    : "継続保有の到達時に1回ずつ受け取る優待のため、年間優待価値・優待利回りは算出していません。"}
                 </p>
               </div>
             )}
@@ -579,7 +581,7 @@ export default async function StockDetailPage({
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{related.name}</p>
                       <p className="text-xs text-muted-foreground tabular-nums">
-                        年間 {formatYen(related.annualValue)} / 権利確定: {formatMonths(related.rightsMonths)}
+                        {related.annualValueUnavailable ? "年間価値は算出不可" : `年間 ${formatYen(related.annualValue)}`} / 権利確定: {formatMonths(related.rightsMonths)}
                       </p>
                     </div>
                     <span className="text-xs text-muted-foreground tabular-nums shrink-0">{related.code}</span>

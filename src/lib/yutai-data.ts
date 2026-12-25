@@ -109,7 +109,7 @@ export const YUTAI_LIST: Yutai[] = [
   { id: "7867", code: "7867", name: "タカラトミー", brands: ["タカラトミー", "トミカ", "プラレール", "リカちゃん", "ベイブレード", "TOMY", "TAKARA TOMY"], categories: ["エンタメ", "小売"], lifestyleTags: ["子ども向け商品・教育", "子育て中", "ファミリー", "新生児", "ファミリーショッピング"], minShares: 100, approxInvestment: 510600, annualValue: 1500, yieldPercent: 0.3, description: "100株以上でオリジナル「トミカ」2台セット(3月権利・年1回)。500株以上は4台セット、1,000株以上は4台セット+限定版「リカちゃん」。3月末・9月末の株主はタカラトミーモールで保有期間に応じ10%(1年未満)・30%(1年以上)・40%(3年以上)割引(各期間の利用上限10万円、一部商品を除く)。", rightsMonths: [3], dataQuality: V, lastVerified: "2026-12-24", sourceUrl: "https://www.takaratomy.co.jp/ir/stock/stockholder.html", sourceType: "ir", priceUpdatedAt: "2026-12-23", annualValueIsEstimate: true },
   { id: "9633", code: "9633", name: "東京テアトル", brands: ["テアトル", "新宿テアトル"], categories: ["エンタメ"], lifestyleTags: ["映画よく見る"], minShares: 100, approxInvestment: 180600, annualValue: 8000, yieldPercent: 4.4, description: "100株以上で映画招待券4枚を年2回(3月・9月、年間8枚)。200株以上・1年以上保有でイオンシネマチケットも(2026年8月開示の拡充)。提示割引証で1,100円鑑賞等。", rightsMonths: [3, 9], dataQuality: V, lastVerified: "2026-12-24", sourceUrl: "https://www2.jpx.co.jp/disc/96330/140120260812517881.pdf", sourceType: "ir", priceUpdatedAt: "2026-12-23", annualValueIsEstimate: true },
   { id: "9412", code: "9412", name: "スカパーJSAT", brands: ["スカパー!", "WOWOW"], categories: ["エンタメ"], lifestyleTags: ["映画よく見る", "スポーツ観戦"], minShares: 100, approxInvestment: 210600, annualValue: 0, yieldPercent: 0.0, description: "【優待なし】株主優待制度は実施していません(公式サイトの記載)。", rightsMonths: [3], dataQuality: V, lastVerified: "2026-12-25", sourceUrl: "https://www.skyperfectjsat.space/ir/faq/", sourceType: "ir", priceUpdatedAt: "2026-12-23" },
-  { id: "7860", code: "7860", name: "エイベックス", brands: ["avex", "a-nation"], categories: ["エンタメ"], lifestyleTags: ["音楽好き", "ライブ参戦", "推し活"], minShares: 300, approxInvestment: 439200, annualValue: 1500, yieldPercent: 0.3, description: "夏の野外音楽フェス「a-nation」等のチケット優先予約+割引販売。300株以上・3年未満保有で10%割引、保有期間・株数に応じて最大50%割引(10年以上・1,000株以上)。100株は3年未満では優先予約のみ、3年以上10%・5年以上20%・10年以上30%割引", rightsMonths: [3], dataQuality: V, lastVerified: "2026-12-16", sourceUrl: "https://www.rakuten-sec.co.jp/web/market/search/hp2/hp_7860.T.html", sourceType: "broker", priceUpdatedAt: "2026-12-23", annualValueIsEstimate: true },
+  { id: "7860", code: "7860", name: "エイベックス", brands: ["avex", "a-nation"], categories: ["エンタメ"], lifestyleTags: ["音楽好き", "ライブ参戦", "推し活"], minShares: 100, approxInvestment: 146400, annualValue: 0, annualValueUnavailable: true, yieldPercent: 0, description: "3月末基準。100株以上で、グループ所属アーティストの一部公演のチケット優先予約権と、「a-nation」など主催イベントの割引付き優先予約。割引率(保有3年未満/3年以上/5年以上/10年以上)は、100〜299株が0%/10%/20%/30%、300〜999株が10%/20%/30%/40%、1,000株以上が20%/30%/40%/50%。", rightsMonths: [3], dataQuality: V, lastVerified: "2026-12-25", sourceUrl: "https://avex.com/jp/ja/ir/stock_bond/benefit/", sourceType: "ir", priceUpdatedAt: "2026-12-23" },
 
   // ---- ドラッグストア・日用品 ----
   { id: "3088", code: "3088", name: "マツキヨココカラ&カンパニー", brands: ["マツモトキヨシ", "ココカラファイン", "MATSUKIYO"], categories: ["日用品", "ドラッグストア", "美容"], lifestyleTags: ["日用品まとめ買い", "美容ケア"], minShares: 100, approxInvestment: 281750, annualValue: 4000, yieldPercent: 1.4, description: "100株以上でマツキヨココカラポイント2,000円相当(または同額の寄付)を年2回(3月・9月、年間4,000円相当)。500株3,000円相当、1,000株以上は5,000円(3年以上保有で10,000円)相当。", rightsMonths: [3, 9], dataQuality: V, lastVerified: "2026-12-25", sourceUrl: "https://www2.jpx.co.jp/disc/30880/140120260513528282.pdf", sourceType: "ir", priceUpdatedAt: "2026-12-23" },
@@ -138,7 +138,7 @@ export const YUTAI_LIST: Yutai[] = [
   { id: "3028", code: "3028", name: "アルペン", brands: ["スポーツデポ", "アルペン", "ゴルフ5", "アルペンアウトドアーズ", "ALPEN OUTDOORS"], categories: ["スポーツ", "アウトドア"], lifestyleTags: ["スポーツする", "キャンプ好き", "ゴルフ好き", "アウトドア", "ランニング好き", "サイクリング好き"], minShares: 100, approxInvestment: 265100, annualValue: 2000, yieldPercent: 0.8, description: "アルペン・スポーツデポ・ゴルフ5等で使えるご優待券。100株1,000円相当、200株2,000円相当、500株10,000円相当を年2回(6月・12月)。100株で年間2,000円相当。", rightsMonths: [6, 12], dataQuality: V, lastVerified: "2026-12-25", sourceUrl: "https://www2.jpx.co.jp/disc/30280/140120250325500295.pdf", sourceType: "ir", priceUpdatedAt: "2026-12-23", experienceTags: ["golf", "cycling"] },
   { id: "8281", code: "8281", name: "ゼビオHD", brands: ["ゼビオ", "ヴィクトリア", "スーパースポーツゼビオ"], categories: ["スポーツ"], lifestyleTags: ["スポーツする", "ゴルフ好き", "ランニング好き", "サイクリング好き"], minShares: 100, approxInvestment: 109700, annualValue: 4000, yieldPercent: 3.6, description: "ゼビオグループ各店で使える20%割引券1枚+10%割引券4枚を年2回(3月・9月)。年間価値は利用状況による試算(参考値)。", rightsMonths: [3, 9], dataQuality: V, lastVerified: "2026-12-24", sourceUrl: "https://www.xebio.co.jp/ja/ir/ticket.html", sourceType: "ir", priceUpdatedAt: "2026-12-23", experienceTags: ["golf", "cycling"], annualValueIsEstimate: true },
   { id: "7514", code: "7514", name: "ヒマラヤ", brands: ["ヒマラヤ", "ヒマラヤゴルフ"], categories: ["スポーツ"], lifestyleTags: ["スポーツする", "ゴルフ好き", "ランニング好き"], minShares: 100, approxInvestment: 85700, annualValue: 2000, yieldPercent: 2.3, description: "ヒマラヤポイント1,000pt(プレミアムメンバーズ未登録の場合は1,000円値引券)を年2回。2027年2月末基準で創業50周年記念の追加ポイント/値引券あり。", rightsMonths: [2, 8], dataQuality: V, lastVerified: "2026-12-24", sourceUrl: "https://www2.jpx.co.jp/disc/75140/140120261015551539.pdf", sourceType: "ir", priceUpdatedAt: "2026-12-23", experienceTags: ["golf"] },
-  { id: "2353", code: "2353", name: "日本駐車場開発", brands: ["日本駐車場開発", "白馬岩岳マウンテンリゾート"], categories: ["サービス"], lifestyleTags: ["スキー好き", "ファミリー"], minShares: 500, approxInvestment: 127000, annualValue: 4000, yieldPercent: 3.1, description: "1月末・7月末基準。500株以上は、7月末基準でスキーリフト1日割引券・ゴンドラ往復割引券各3枚など、1月末基準で駐車場30%割引券3枚・那須のテーマパーク入園無料券など。1,000株以上で駐車場50%割引券・リフト割引券・宿泊招待券など(2026年7月末基準から電子チケットに完全移行。一部は株主本人のみ利用可)。", rightsMonths: [1, 7], dataQuality: V, lastVerified: "2026-12-24", sourceUrl: "https://n-p-d.co.jp/ir/complimentary/", sourceType: "ir", priceUpdatedAt: "2026-12-23", experienceTags: ["ski"], annualValueIsEstimate: true },
+  { id: "2353", code: "2353", name: "日本駐車場開発", brands: ["日本駐車場開発", "白馬岩岳マウンテンリゾート"], categories: ["サービス"], lifestyleTags: ["スキー好き", "ファミリー"], minShares: 500, approxInvestment: 127000, annualValue: 0, annualValueUnavailable: true, yieldPercent: 0, description: "1月末・7月末基準。500株以上は、7月末基準でスキーリフト1日割引券・ゴンドラ往復割引券各3枚など、1月末基準で駐車場30%割引券3枚・那須のテーマパーク入園無料券など。1,000株以上で駐車場50%割引券・リフト割引券・宿泊招待券など(2026年7月末基準から電子チケットに完全移行。一部は株主本人のみ利用可)。", rightsMonths: [1, 7], dataQuality: V, lastVerified: "2026-12-25", sourceUrl: "https://n-p-d.co.jp/ir/complimentary/", sourceType: "ir", priceUpdatedAt: "2026-12-23", experienceTags: ["ski"] },
 
   // ---- 食品・飲料 ----
   { id: "2897", code: "2897", name: "日清食品HD", brands: ["カップヌードル", "チキンラーメン", "U.F.O", "どん兵衛"], categories: ["食品"], lifestyleTags: ["一人暮らし", "在宅勤務多め", "ストック食料"], minShares: 100, approxInvestment: 283400, annualValue: 1000, yieldPercent: 0.4, description: "3月末基準で100株以上は日清食品グループオンラインストアの自社製品1,000円分(または国連WFPへの寄付)。300株3,000円分。900株以上は3月・9月の年2回。", rightsMonths: [3], dataQuality: V, lastVerified: "2026-12-24", sourceUrl: "https://www.nissin.com/jp/company/ir/investors/preferential/", sourceType: "ir", priceUpdatedAt: "2026-12-23" },
@@ -472,7 +472,7 @@ export const YUTAI_LIST: Yutai[] = [
 export type { Yutai };
 
 // 最終データ更新日(UI表示用)
-export const DATA_LAST_UPDATED = "2026-12-24";
+export const DATA_LAST_UPDATED = "2026-12-25";
 
 // ── 掲載状態の判定 ────────────────────────────────────────────
 // 「収録」と「優待を実施中」を区別する。YUTAI_LIST には商品名検索で「優待なし」と
@@ -493,6 +493,14 @@ function countBy(pred: (y: Yutai) => boolean): number {
  *   total = active + abolished + noYutai
  *   active = annualized + oneTimeOnly
  */
+/** 掲載銘柄で最も多い株価の日付(画面共通の注記用) */
+export const MAIN_PRICE_DATE_LABEL = (() => {
+  const active = YUTAI_LIST.filter(hasActiveYutai);
+  const count = new Map<string, number>();
+  for (const y of active) count.set(formatPriceBasisDate(y), (count.get(formatPriceBasisDate(y)) ?? 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1])[0][0];
+})();
+
 export const DATA_STATS = {
   total: YUTAI_LIST.length,
   active: countBy(hasActiveYutai),

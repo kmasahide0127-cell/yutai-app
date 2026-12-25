@@ -3,6 +3,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { DATA_LAST_UPDATED } from "@/lib/yutai-data";
 import { MODEL_CASES, runModelCase } from "@/lib/model-cases";
 import { buildPageMetadata } from "@/lib/seo";
+import { formatPriceBasisDate } from "@/lib/yutai-helpers";
 
 // 下書き段階のページ。説明文は運営者が書くため、公開前は noindex・ナビ未リンク・sitemap 非掲載にしている。
 // 説明文の下書きは `node --import ./scripts/ts-alias-register.mjs scripts/generate-model-cases-draft.mts`
@@ -58,7 +59,7 @@ export default function ModelCasesPage() {
                     {yutai.name}({yutai.code})
                   </Link>
                   <span className="shrink-0 tabular-nums text-muted-foreground">
-                    {formatMonths(months)} / 年{formatYen(yutai.annualValue)} / {formatYen(yutai.approxInvestment)}
+                    {formatMonths(months)} / 年{formatYen(yutai.annualValue)} / {formatYen(yutai.approxInvestment)}({formatPriceBasisDate(yutai)})
                   </span>
                 </li>
               ))}

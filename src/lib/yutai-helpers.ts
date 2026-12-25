@@ -7,7 +7,8 @@ import type { Yutai } from "@/lib/yutai-types";
  * (週次更新で新しくならないことを利用者が判断できるようにするため)。
  */
 export function formatPriceBasisDate(yutai: Yutai): string {
-  const date = yutai.priceUpdatedAt ?? "未記録";
+  const [y, m, d] = (yutai.priceUpdatedAt ?? "").split("-").map(Number);
+  const date = d ? `${y}年${m}月${d}日終値` : "未記録";
   return yutai.priceAutoUpdate === false ? `${date}（自動更新対象外）` : date;
 }
 
@@ -31,6 +32,6 @@ export function isAnnualizedYutai(yutai: Yutai): boolean {
 
 /** 現在、何らかの株主優待を実施している銘柄(年換算できるもの + 単発のもの) */
 export function hasActiveYutai(yutai: Yutai): boolean {
-  return isAnnualizedYutai(yutai) || (!isAbolishedYutai(yutai) && hasOneTimeBenefit(yutai));
+  return isAnnualizedYutai(yutai) || (!isAbolishedYutai(yutai) && (hasOneTimeBenefit(yutai) || yutai.annualValueUnavailable === true));
 }
 
