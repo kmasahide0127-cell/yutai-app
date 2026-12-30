@@ -132,7 +132,9 @@ describe("掲載データの分類", () => {
     for (const scene of SCENES) expect(active.filter((s) => SWIPE_CARDS[s.code][1].includes(scene.key)).length).toBeGreaterThanOrEqual(5);
   });
   it("終了予定は対象外", () => {
-    for (const code of ["7522", "3608", "8331", "1333"]) expect(exclusionReasons(real(code), cond({ minYield: 0 }))).toEqual(["優待が終了予定である"]);
+    for (const code of ["3608", "8331", "1333"]) expect(exclusionReasons(real(code), cond({ minYield: 0 }))).toEqual(["優待が終了予定である"]);
+    // 7522 ワタミはTOB成立に伴い廃止が確定したため「実施していない」扱い
+    expect(exclusionReasons(real("7522"), cond({ minYield: 0 }))).toEqual(["現在は優待を実施していない"]);
   });
   it("割引券・割引カードの切り替え", () => {
     expect(exclusionReasons(real("8233"), cond({ minYield: 0, includeDiscount: false }))).toEqual(["割引券・割引カードを表示しない設定である"]);
