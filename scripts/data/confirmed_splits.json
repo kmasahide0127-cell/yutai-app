@@ -26,5 +26,32 @@
     "minSharesAfter": 200,
     "sourceUrl": "https://www2.jpx.co.jp/disc/97310/140120261125585738.pdf",
     "confirmedAt": "2026-12-25"
+  },
+  "4124": {
+    "ratio": 3,
+    "exDate": "2026-12-29",
+    "effectiveDate": "2027-01-01",
+    "minSharesBefore": 100,
+    "minSharesAfter": 100,
+    "sourceUrl": "https://tdnet-pdf.kabutan.jp/20261120/140120261119583138.pdf",
+    "confirmedAt": "2026-12-30"
+  },
+  "4971": {
+    "ratio": 3,
+    "exDate": "2026-12-29",
+    "effectiveDate": "2027-01-01",
+    "minSharesBefore": 100,
+    "minSharesAfter": 100,
+    "sourceUrl": "https://www.mec-co.com/ir/advantage-info/",
+    "confirmedAt": "2026-12-30"
+  },
+  "2207": {
+    "ratio": 2,
+    "exDate": "2026-12-29",
+    "effectiveDate": "2027-01-01",
+    "minSharesBefore": 100,
+    "minSharesAfter": 100,
+    "sourceUrl": "https://www2.jpx.co.jp/disc/22070/140120260918538643.pdf",
+    "confirmedAt": "2026-12-30"
   }
 }
